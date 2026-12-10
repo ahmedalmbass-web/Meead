@@ -32,6 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const refreshProviderBookings = document.getElementById("refreshProviderBookings");
 
   const availabilityManagement = document.getElementById("availabilityManagement");
+  const availabilityProviderSelect = document.getElementById("availabilityProviderSelect");
   const availabilityDays = document.getElementById("availabilityDays");
   const availabilityStatus = document.getElementById("availabilityStatus");
   const saveAvailabilityBtn = document.getElementById("saveAvailabilityBtn");
@@ -39,6 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const providerTabsNav = document.getElementById("providerTabsNav");
   const tabProfileSection = document.getElementById("tabProfileSection");
   const paymentManagement = document.getElementById("paymentManagement");
+  const paymentProviderSelect = document.getElementById("paymentProviderSelect");
   const providerPaymentForm = document.getElementById("providerPaymentForm");
   const paymentStatus = document.getElementById("paymentStatus");
   const payKuraimi = document.getElementById("payKuraimi");
@@ -248,16 +250,27 @@ document.addEventListener("DOMContentLoaded", () => {
   // عرض الأنشطة
   // ==========================================
 
+  function syncProviderSelects(selectedId) {
+    const val = selectedId ? String(selectedId) : "";
+    [providerSelect, availabilityProviderSelect, paymentProviderSelect].forEach((sel) => {
+      if (sel && sel.value !== val) {
+        sel.value = val;
+      }
+    });
+  }
+
   function renderProviders() {
     const previousId = providerSelect.value;
 
     list.replaceChildren();
-    providerSelect.replaceChildren();
-
-    const placeholder = document.createElement("option");
-    placeholder.value = "";
-    placeholder.textContent = "اختر النشاط";
-    providerSelect.appendChild(placeholder);
+    [providerSelect, availabilityProviderSelect, paymentProviderSelect].forEach((sel) => {
+      if (!sel) return;
+      sel.replaceChildren();
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "اختر النشاط";
+      sel.appendChild(placeholder);
+    });
 
     if (!providers.length) {
       const empty = document.createElement("p");
@@ -395,16 +408,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
       list.appendChild(card);
 
-      const option = document.createElement("option");
-      option.value = String(provider.id);
-      option.textContent =
-        `${provider.business_name} — ${provider.city}`;
-
-      providerSelect.appendChild(option);
+      [providerSelect, availabilityProviderSelect, paymentProviderSelect].forEach((sel) => {
+        if (!sel) return;
+        const option = document.createElement("option");
+        option.value = String(provider.id);
+        option.textContent = `${provider.business_name} — ${provider.city}`;
+        sel.appendChild(option);
+      });
     });
 
     if (providers.some((provider) => String(provider.id) === previousId)) {
-      providerSelect.value = previousId;
+      syncProviderSelects(previousId);
+    } else if (providers.length > 0) {
+      // اختيار أول نشاط تلقائياً لتسهيل إدارة الخدمات وساعات العمل والدفع فوراً
+      syncProviderSelects(providers[0].id);
     }
 
     serviceManagement.hidden = !providerSelect.value;
@@ -688,6 +705,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (targetId === "paymentManagement") {
           populatePaymentForm();
+        } else if (targetId === "availabilityManagement") {
+          loadAvailability();
+        } else if (targetId === "serviceManagement") {
+          loadServices();
         }
       });
     });
@@ -1226,11 +1247,16 @@ document.addEventListener("DOMContentLoaded", () => {
   async function loadAvailability() {
     const providerId = selectedProviderId();
 
-    availabilityManagement.hidden = !providerId;
     availabilityStatus.textContent = "";
 
     if (!providerId) {
       availabilityDays.replaceChildren();
+      const emptyMsg = document.createElement("p");
+      emptyMsg.style.cssText = "padding:16px;background:#f8f8f4;border-radius:10px;color:#75817b;text-align:center;";
+      emptyMsg.textContent = providers.length
+        ? "اختر النشاط من القائمة أعلاه لتحديد ساعات وأيام العمل."
+        : "أضف نشاطًا أولًا من تبويب (بيانات النشاط ورابط البايو) ثم عد هنا لتحديد ساعات العمل.";
+      availabilityDays.appendChild(emptyMsg);
       return;
     }
 
@@ -1453,7 +1479,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // اختيار النشاط
   // ==========================================
 
-  providerSelect.addEventListener("change", async () => {
+  async function handleProviderChange(sourceSelect) {
+    if (sourceSelect) {
+      syncProviderSelects(sourceSelect.value);
+    }
     serviceStatus.textContent = "";
     providerServicesStatus.textContent = "";
 
@@ -1462,7 +1491,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     await loadServices();
     await loadAvailability();
-  });
+  }
+
+  providerSelect.addEventListener("change", () => handleProviderChange(providerSelect));
+  availabilityProviderSelect?.addEventListener("change", () => handleProviderChange(availabilityProviderSelect));
+  paymentProviderSelect?.addEventListener("change", () => handleProviderChange(paymentProviderSelect));
 
   saveAvailabilityBtn.addEventListener("click", saveAvailability);
 
