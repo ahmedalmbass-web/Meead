@@ -939,8 +939,13 @@
     <section id="availabilityManagement" class="dashboard-card provider-tab-content" style="display:none;">
       <h2>ساعات وأيام عمل النشاط</h2>
       <p class="availability-intro">
-        فعّل أيام العمل، وأضف فترة أو أكثر لكل يوم. يمكنك مثلًا تحديد فترة صباحية وأخرى مسائية.
+        اختر النشاط، ثم فعّل أيام العمل وأضف فترة أو أكثر لكل يوم. يمكنك مثلًا تحديد فترة صباحية وأخرى مسائية.
       </p>
+
+      <label for="availabilityProviderSelect">النشاط</label>
+      <select id="availabilityProviderSelect" style="margin-bottom:16px;">
+        <option value="">اختر النشاط</option>
+      </select>
 
       <div id="availabilityDays">
         <p>جارٍ تجهيز أيام العمل...</p>
@@ -957,8 +962,13 @@
     <section id="paymentManagement" class="dashboard-card provider-tab-content" style="display:none;">
       <h2>💳 حسابات وطرق الدفع واستلام الحوالات (اليمن)</h2>
       <p style="color:#666;font-size:13px;margin-bottom:18px;">
-        أدخل أرقام حساباتك ومحافظك التي يدفع إليها العملاء لتأكيد الحجز، وستظهر للعميل فور اختياره طريقة الدفع.
+        اختر النشاط وأدخل أرقام حساباتك ومحافظك التي يدفع إليها العملاء لتأكيد الحجز، وستظهر للعميل فور اختياره طريقة الدفع.
       </p>
+
+      <label for="paymentProviderSelect">النشاط</label>
+      <select id="paymentProviderSelect" style="margin-bottom:16px;">
+        <option value="">اختر النشاط</option>
+      </select>
 
       <form id="providerPaymentForm">
         <label for="payKuraimi">حساب بنك الكريمي (حاسب / إيداع)</label>
