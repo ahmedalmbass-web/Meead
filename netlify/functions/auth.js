@@ -171,8 +171,27 @@ async function issueCode(db, userId) {
   return code;
 }
 
+// التأكد من وجود جدول استعادة كلمة المرور تلقائياً
+async function ensurePasswordResetsTable(db) {
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS password_resets (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      code_hash TEXT NOT NULL,
+      expires_at INTEGER NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `).catch(() => {});
+
+  await db.execute(
+    "CREATE INDEX IF NOT EXISTS idx_password_resets_user ON password_resets(user_id)"
+  ).catch(() => {});
+}
+
 // ينشئ كود استعادة كلمة المرور (صالح 15 دقيقة)
 async function issueResetCode(db, userId) {
+  await ensurePasswordResetsTable(db);
   const code = String(crypto.randomInt(0, 1000000)).padStart(6, "0");
   const expiresAt = Math.floor(Date.now() / 1000) + 900;
 
@@ -817,6 +836,8 @@ exports.handler = async (event) => {
 
       const ipLimit = await rateLimit(db, `reset:ip:${ip}`, 20, 900);
       if (!ipLimit.allowed) return tooMany(ipLimit);
+
+      await ensurePasswordResetsTable(db);
 
       const user = (
         await db.execute({
