@@ -155,3 +155,109 @@ CREATE TABLE IF NOT EXISTS search_logs (
 );
 
 CREATE INDEX IF NOT EXISTS idx_search_logs_created ON search_logs(created_at);
+
+-- 12. جدول استعادة كلمة المرور
+CREATE TABLE IF NOT EXISTS password_resets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    code_hash TEXT NOT NULL,
+    expires_at INTEGER NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_password_resets_user ON password_resets(user_id);
+
+-- 13. جدول الإشعارات الموحد
+CREATE TABLE IF NOT EXISTS notifications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    role TEXT NOT NULL DEFAULT 'customer',
+    type TEXT NOT NULL,
+    title TEXT NOT NULL,
+    message TEXT NOT NULL,
+    link TEXT,
+    related_id INTEGER,
+    is_read INTEGER NOT NULL DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications(user_id, is_read, id DESC);
+
+-- 14. جدول المفضلة للعملاء
+CREATE TABLE IF NOT EXISTS favorites (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    provider_id INTEGER NOT NULL REFERENCES providers(id) ON DELETE CASCADE,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(customer_user_id, provider_id)
+);
+CREATE INDEX IF NOT EXISTS idx_favorites_customer ON favorites(customer_user_id);
+
+-- 15. جدول أوقات الاستراحة والفترات المستثناة
+CREATE TABLE IF NOT EXISTS business_breaks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    provider_id INTEGER NOT NULL REFERENCES providers(id) ON DELETE CASCADE,
+    weekday INTEGER NOT NULL CHECK(weekday BETWEEN 0 AND 6),
+    start_time TEXT NOT NULL,
+    end_time TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_breaks_provider ON business_breaks(provider_id, weekday);
+
+CREATE TABLE IF NOT EXISTS business_days_off (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    provider_id INTEGER NOT NULL REFERENCES providers(id) ON DELETE CASCADE,
+    off_date TEXT NOT NULL,
+    reason TEXT,
+    start_time TEXT,
+    end_time TEXT,
+    is_full_day INTEGER NOT NULL DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_days_off_provider ON business_days_off(provider_id, off_date);
+
+-- 16. جدول سجل تغييرات حالات الحجوزات
+CREATE TABLE IF NOT EXISTS booking_status_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    booking_id INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    old_status TEXT,
+    new_status TEXT NOT NULL,
+    changed_by_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    changed_by_role TEXT,
+    note TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_booking_history_booking ON booking_status_history(booking_id, id DESC);
+
+-- 17. جدول سجل عمليات الإدارة
+CREATE TABLE IF NOT EXISTS admin_activity_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    admin_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    admin_name TEXT NOT NULL,
+    action_type TEXT NOT NULL,
+    target_type TEXT,
+    target_id INTEGER,
+    details TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_admin_logs_created ON admin_activity_logs(id DESC);
+
+-- 18. جدول ردود أصحاب الأنشطة على التقييمات
+CREATE TABLE IF NOT EXISTS review_replies (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    review_id INTEGER UNIQUE NOT NULL REFERENCES reviews(id) ON DELETE CASCADE,
+    provider_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    reply_text TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_review_replies_review ON review_replies(review_id);
+
+-- 19. جدول ملاحظات صاحب النشاط حول العملاء
+CREATE TABLE IF NOT EXISTS provider_customer_notes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    provider_id INTEGER NOT NULL REFERENCES providers(id) ON DELETE CASCADE,
+    customer_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    note TEXT NOT NULL,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(provider_id, customer_user_id)
+);

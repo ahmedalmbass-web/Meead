@@ -44,17 +44,37 @@
       </div>
 
       <div class="bookings-account-card" id="bookingsAccountInfo" style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;">
-        <div class="bookings-account-icon" aria-hidden="true">✦</div>
+        <div class="bookings-account-icon" id="custAvatarHolder" aria-hidden="true">✦</div>
         <div>
           <strong id="bookingsCustomerName">حجوزاتك في ميعاد</strong>
-          <p>يمكنك متابعة مواعيدك وتفاصيل كل حجز من هنا.</p>
+          <p id="custLastBookingHint">يمكنك متابعة مواعيدك وتفاصيل كل حجز من هنا.</p>
         </div>
-        <button type="button" id="editProfileBtn" class="btn-profile-settings" aria-label="إعدادات الحساب">
-          <span aria-hidden="true">⚙️</span>
-          <span>إعدادات الحساب</span>
-        </button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-inline-start:auto;">
+          <button type="button" id="editProfileBtn" class="btn-profile-settings" aria-label="إعدادات الحساب">
+            <span aria-hidden="true">⚙️</span>
+            <span>إعدادات الحساب</span>
+          </button>
+          <button type="button" id="custLogoutBtn" class="btn-cancel-modal" style="padding:8px 14px;border-radius:10px;">تسجيل الخروج</button>
+        </div>
       </div>
 
+      <!-- بطاقات إحصائيات العميل -->
+      <div id="custStatsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0;">
+        <div style="background:#fff;border:1px solid #e8e8df;border-top:3px solid #123c32;border-radius:12px;padding:12px;"><span style="font-size:12px;color:#75817b;font-weight:700;">إجمالي الحجوزات</span><strong id="custStatTotal" style="display:block;font-size:22px;color:#123c32;margin-top:4px;">0</strong></div>
+        <div style="background:#fff;border:1px solid #e8e8df;border-top:3px solid #28613f;border-radius:12px;padding:12px;"><span style="font-size:12px;color:#75817b;font-weight:700;">الحجوزات القادمة</span><strong id="custStatUpcoming" style="display:block;font-size:22px;color:#28613f;margin-top:4px;">0</strong></div>
+        <div style="background:#fff;border:1px solid #e8e8df;border-top:3px solid #d8bd7c;border-radius:12px;padding:12px;"><span style="font-size:12px;color:#75817b;font-weight:700;">قيد الانتظار</span><strong id="custStatPending" style="display:block;font-size:22px;color:#a33c36;margin-top:4px;">0</strong></div>
+        <div style="background:#fff;border:1px solid #e8e8df;border-top:3px solid #123c32;border-radius:12px;padding:12px;"><span style="font-size:12px;color:#75817b;font-weight:700;">المكتملة</span><strong id="custStatCompleted" style="display:block;font-size:22px;color:#123c32;margin-top:4px;">0</strong></div>
+        <div style="background:#fff;border:1px solid #e8e8df;border-top:3px solid #d8bd7c;border-radius:12px;padding:12px;"><span style="font-size:12px;color:#75817b;font-weight:700;">المفضلة</span><strong id="custStatFavorites" style="display:block;font-size:22px;color:#123c32;margin-top:4px;">0</strong></div>
+      </div>
+
+      <!-- تبويبات لوحة العميل -->
+      <nav id="custTabsNav" style="display:flex;gap:8px;border-bottom:2px solid #e8e8df;margin:16px 0;overflow-x:auto;">
+        <button type="button" class="cust-tab-btn active" data-target="custBookingsTab" style="padding:9px 16px;border:none;background:#123c32;color:#fff;font-weight:700;border-radius:10px 10px 0 0;cursor:pointer;">📅 حجوزاتي</button>
+        <button type="button" class="cust-tab-btn" data-target="myFavoritesSection" style="padding:9px 16px;border:none;background:#e8e8df;color:#123c32;font-weight:700;border-radius:10px 10px 0 0;cursor:pointer;">❤️ الأنشطة المفضلة</button>
+        <button type="button" class="cust-tab-btn" data-target="myReviewsSection" style="padding:9px 16px;border:none;background:#e8e8df;color:#123c32;font-weight:700;border-radius:10px 10px 0 0;cursor:pointer;">⭐ تقييماتي</button>
+      </nav>
+
+      <div id="custBookingsTab" class="cust-tab-pane">
       <div class="customer-bookings-toolbar">
         <div>
           <h2>سجل المواعيد</h2>
@@ -67,6 +87,20 @@
         </button>
       </div>
 
+      <!-- فلاتر وبحث حجوزات العميل -->
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+        <div id="custStatusFilters" style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="cust-filter-btn active" data-status="all" style="padding:6px 12px;border-radius:8px;border:1px solid #123c32;background:#123c32;color:#fff;font-size:12px;font-weight:700;cursor:pointer;">الكل</button>
+          <button type="button" class="cust-filter-btn" data-status="upcoming" style="padding:6px 12px;border-radius:8px;border:1px solid #d5ceba;background:#fff;color:#123c32;font-size:12px;font-weight:700;cursor:pointer;">القادمة</button>
+          <button type="button" class="cust-filter-btn" data-status="pending" style="padding:6px 12px;border-radius:8px;border:1px solid #d5ceba;background:#fff;color:#a33c36;font-size:12px;font-weight:700;cursor:pointer;">قيد الانتظار</button>
+          <button type="button" class="cust-filter-btn" data-status="completed" style="padding:6px 12px;border-radius:8px;border:1px solid #d5ceba;background:#fff;color:#28613f;font-size:12px;font-weight:700;cursor:pointer;">المكتملة</button>
+          <button type="button" class="cust-filter-btn" data-status="cancelled" style="padding:6px 12px;border-radius:8px;border:1px solid #d5ceba;background:#fff;color:#75817b;font-size:12px;font-weight:700;cursor:pointer;">الملغاة</button>
+          <button type="button" class="cust-filter-btn" data-status="rejected" style="padding:6px 12px;border-radius:8px;border:1px solid #d5ceba;background:#fff;color:#a33c36;font-size:12px;font-weight:700;cursor:pointer;">المرفوضة</button>
+        </div>
+        <input type="text" id="custBookingSearch" placeholder="🔍 بحث برقم الحجز، النشاط، أو الخدمة..." style="padding:7px 12px;border:1px solid #d5ceba;border-radius:8px;font-size:13px;min-width:210px;flex:1;">
+        <input type="date" id="custBookingDate" style="padding:7px 10px;border:1px solid #d5ceba;border-radius:8px;font-size:13px;">
+      </div>
+
       <div id="myBookingsStatus" class="my-bookings-status" role="status" aria-live="polite">
         جارٍ تحميل حجوزاتك...
       </div>
@@ -76,9 +110,35 @@
       <div class="bookings-empty-action" id="bookingsEmptyAction" hidden>
         <a href="index.html#categories" class="btn btn-gold">استكشف الأنشطة واحجز موعدك</a>
       </div>
+      </div>
+
+      <!-- تبويب المفضلة -->
+      <section id="myFavoritesSection" class="cust-tab-pane" hidden>
+        <h2>❤️ الأنشطة المفضلة</h2>
+        <p id="myFavoritesStatus"></p>
+        <div id="myFavoritesList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;"></div>
+      </section>
+
+      <!-- تبويب تقييماتي -->
+      <section id="myReviewsSection" class="cust-tab-pane" hidden>
+        <h2>⭐ تقييماتي السابقة</h2>
+        <p id="myReviewsStatus"></p>
+        <div id="myReviewsList"></div>
+      </section>
 
     </section>
   </main>
+
+  <!-- نافذة تفاصيل الحجز -->
+  <div id="bookingDetailModal" class="profile-modal-backdrop" style="display:none;" role="dialog" aria-modal="true">
+    <div class="profile-modal-card">
+      <div class="profile-modal-header">
+        <h3 id="bookingDetailTitle" class="profile-modal-title">تفاصيل الحجز</h3>
+        <button type="button" id="closeBookingDetailModal" class="profile-modal-close" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="bookingDetailBody"></div>
+    </div>
+  </div>
 
   <footer class="bookings-footer">
     <div class="container">
@@ -110,6 +170,12 @@
 
         <label for="profPhone">رقم الهاتف (يمني: 9 أرقام تبدأ بـ 7)</label>
         <input type="tel" id="profPhone" name="phone" required pattern="^7[0-9]{8}$" maxlength="9" placeholder="7XXXXXXXX" dir="ltr" style="text-align:right;">
+
+        <label for="profEmail">البريد الإلكتروني</label>
+        <input type="email" id="profEmail" name="email" required placeholder="name@example.com" dir="ltr" style="text-align:right;">
+
+        <label for="profAvatarInput">الصورة الشخصية (اختياري)</label>
+        <input type="file" id="profAvatarInput" accept="image/jpeg,image/png,image/webp">
 
         <p id="profStatus" class="profile-status-msg" role="status" aria-live="polite" hidden></p>
 
@@ -196,7 +262,9 @@
 
   <script src="js/auth.js" defer></script>
   <script src="js/account-ui.js" defer></script>
+  <script src="js/notifications-ui.js" defer></script>
   <script src="js/my-bookings.js" defer></script>
+  <script src="js/customer-ext.js" defer></script>
 
 </body>
 </html>

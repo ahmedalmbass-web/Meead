@@ -678,23 +678,52 @@
     </div>
 
     <!-- شريط الإحصائيات الفورية لأداء النشاط -->
-    <div class="provider-stats-grid" id="providerStatsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:20px 0;">
-      <div class="card" style="background:#fff;padding:16px;border-radius:14px;border:1px solid #e8e8df;border-top:4px solid #123c32;">
-        <span style="font-size:13px;color:#75817b;font-weight:700;">📅 مواعيد اليوم</span>
-        <strong style="display:block;font-size:26px;color:#123c32;margin-top:6px;" id="statTodayBookings">0</strong>
+    <div class="provider-stats-grid" id="providerStatsGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:20px 0;">
+      <div class="card" style="background:#fff;padding:15px;border-radius:14px;border:1px solid #e8e8df;border-top:4px solid #123c32;">
+        <span style="font-size:12px;color:#75817b;font-weight:700;">📊 إجمالي الحجوزات</span>
+        <strong style="display:block;font-size:24px;color:#123c32;margin-top:5px;" id="statTotalBookings">0</strong>
       </div>
-      <div class="card" style="background:#fff;padding:16px;border-radius:14px;border:1px solid #e8e8df;border-top:4px solid #d8bd7c;">
-        <span style="font-size:13px;color:#75817b;font-weight:700;">⏳ بانتظار التأكيد والدفع</span>
-        <strong style="display:block;font-size:26px;color:#a33c36;margin-top:6px;" id="statPendingBookings">0</strong>
+      <div class="card" style="background:#fff;padding:15px;border-radius:14px;border:1px solid #e8e8df;border-top:4px solid #123c32;">
+        <span style="font-size:12px;color:#75817b;font-weight:700;">📅 مواعيد اليوم</span>
+        <strong style="display:block;font-size:24px;color:#123c32;margin-top:5px;" id="statTodayBookings">0</strong>
       </div>
-      <div class="card" style="background:#fff;padding:16px;border-radius:14px;border:1px solid #e8e8df;border-top:4px solid #28613f;">
-        <span style="font-size:13px;color:#75817b;font-weight:700;">✅ المواعيد المؤكدة</span>
-        <strong style="display:block;font-size:26px;color:#28613f;margin-top:6px;" id="statConfirmedBookings">0</strong>
+      <div class="card" style="background:#fff;padding:15px;border-radius:14px;border:1px solid #e8e8df;border-top:4px solid #d8bd7c;">
+        <span style="font-size:12px;color:#75817b;font-weight:700;">🗓️ الحجوزات القادمة</span>
+        <strong style="display:block;font-size:24px;color:#123c32;margin-top:5px;" id="statUpcomingBookings">0</strong>
       </div>
-      <div class="card" style="background:#fff;padding:16px;border-radius:14px;border:1px solid #e8e8df;border-top:4px solid #123c32;">
-        <span style="font-size:13px;color:#75817b;font-weight:700;">💰 إجمالي الإيرادات المقدرة</span>
-        <strong style="display:block;font-size:26px;color:#123c32;margin-top:6px;" id="statRevenue">0 ر.ي</strong>
+      <div class="card" style="background:#fff;padding:15px;border-radius:14px;border:1px solid #e8e8df;border-top:4px solid #d8bd7c;">
+        <span style="font-size:12px;color:#75817b;font-weight:700;">⏳ المعلقة والدفع</span>
+        <strong style="display:block;font-size:24px;color:#a33c36;margin-top:5px;" id="statPendingBookings">0</strong>
       </div>
+      <div class="card" style="background:#fff;padding:15px;border-radius:14px;border:1px solid #e8e8df;border-top:4px solid #28613f;">
+        <span style="font-size:12px;color:#75817b;font-weight:700;">✅ المؤكدة</span>
+        <strong style="display:block;font-size:24px;color:#28613f;margin-top:5px;" id="statConfirmedBookings">0</strong>
+      </div>
+      <div class="card" style="background:#fff;padding:15px;border-radius:14px;border:1px solid #e8e8df;border-top:4px solid #28613f;">
+        <span style="font-size:12px;color:#75817b;font-weight:700;">🏁 المكتملة</span>
+        <strong style="display:block;font-size:24px;color:#123c32;margin-top:5px;" id="statCompletedBookings">0</strong>
+      </div>
+      <div class="card" style="background:#fff;padding:15px;border-radius:14px;border:1px solid #e8e8df;border-top:4px solid #a33c36;">
+        <span style="font-size:12px;color:#75817b;font-weight:700;">❌ الملغاة والمرفوضة</span>
+        <strong style="display:block;font-size:24px;color:#a33c36;margin-top:5px;" id="statCancelledBookings">0</strong>
+      </div>
+      <div class="card" style="background:#fff;padding:15px;border-radius:14px;border:1px solid #e8e8df;border-top:4px solid #123c32;">
+        <span style="font-size:12px;color:#75817b;font-weight:700;">👥 العملاء</span>
+        <strong style="display:block;font-size:24px;color:#123c32;margin-top:5px;" id="statCustomersCount">0</strong>
+      </div>
+      <div class="card" style="background:#fff;padding:15px;border-radius:14px;border:1px solid #e8e8df;border-top:4px solid #d8bd7c;">
+        <span style="font-size:12px;color:#75817b;font-weight:700;">⭐ متوسط التقييم</span>
+        <strong style="display:block;font-size:24px;color:#123c32;margin-top:5px;" id="statAvgRating">0.0</strong>
+      </div>
+      <div class="card" style="background:#fff;padding:15px;border-radius:14px;border:1px solid #e8e8df;border-top:4px solid #123c32;">
+        <span style="font-size:12px;color:#75817b;font-weight:700;">💰 الإيرادات المقدرة</span>
+        <strong style="display:block;font-size:22px;color:#123c32;margin-top:5px;" id="statRevenue">0 ر.ي</strong>
+      </div>
+    </div>
+
+    <div class="dashboard-card" style="margin:14px 0;padding:16px;">
+      <h3 style="margin:0 0 10px;font-size:15px;color:#123c32;">📈 مخطط الحجوزات اليومية لنشاطك</h3>
+      <canvas id="providerBookingsChart" height="90"></canvas>
     </div>
 
     <!-- شريط التبويبات الرئيسي المنظم -->
@@ -703,7 +732,9 @@
       <button type="button" class="tab-btn" data-target="tabProfileSection">🏢 بيانات النشاط ورابط البايو</button>
       <button type="button" class="tab-btn" data-target="serviceManagement">✂️ الخدمات والأسعار</button>
       <button type="button" class="tab-btn" data-target="galleryTabSection">🖼️ معرض صور النشاط</button>
-      <button type="button" class="tab-btn" data-target="availabilityManagement">🕒 ساعات وأيام العمل</button>
+      <button type="button" class="tab-btn" data-target="availabilityManagement">🕒 ساعات العمل والإجازات</button>
+      <button type="button" class="tab-btn" data-target="providerCustomersSection">👥 عملائي</button>
+      <button type="button" class="tab-btn" data-target="providerReviewsSection">⭐ التقييمات والردود</button>
       <button type="button" class="tab-btn" data-target="paymentManagement">💳 حسابات وطرق الدفع (اليمن)</button>
     </nav>
 
@@ -801,11 +832,14 @@
           <option value="خدمات أخرى">خدمات أخرى</option>
         </select>
 
-        <label for="editBusinessCity">المدينة</label>
+        <label for="editBusinessCity">المحافظة / المدينة</label>
         <input id="editBusinessCity" name="city"
           required minlength="2" maxlength="100">
 
-        <label for="editBusinessAddress">العنوان</label>
+        <label for="editBusinessDistrict">المديرية / الحي</label>
+        <input id="editBusinessDistrict" name="district" maxlength="100" placeholder="مثال: السبعين / حدة">
+
+        <label for="editBusinessAddress">العنوان التفصيلي</label>
         <input id="editBusinessAddress" name="address" maxlength="250">
 
         <label for="editBusinessPhone">رقم التواصل</label>
@@ -813,6 +847,26 @@
           type="tel" inputmode="numeric"
           minlength="9" maxlength="9"
           pattern="7[0-9]{8}" placeholder="712345678" required>
+
+        <label for="editBusinessEmail">البريد الإلكتروني للنشاط (اختياري)</label>
+        <input id="editBusinessEmail" name="email" type="email" maxlength="150" placeholder="info@business.com">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label for="editBusinessLat">خط العرض (Latitude)</label>
+            <input id="editBusinessLat" name="latitude" type="number" step="any" placeholder="15.3694">
+          </div>
+          <div>
+            <label for="editBusinessLng">خط الطول (Longitude)</label>
+            <input id="editBusinessLng" name="longitude" type="number" step="any" placeholder="44.1910">
+          </div>
+        </div>
+
+        <label for="editBusinessSocial">روابط التواصل الاجتماعي (انستقرام / فيسبوك / تيك توك)</label>
+        <input id="editBusinessSocial" name="social_links" maxlength="500" placeholder="https://instagram.com/...">
+
+        <label for="editBusinessLogo">شعار النشاط (صورة اختيارية)</label>
+        <input id="editBusinessLogo" type="file" accept="image/jpeg,image/png,image/webp">
 
         <label for="editBusinessDescription">وصف النشاط</label>
         <textarea id="editBusinessDescription" name="description"
@@ -869,6 +923,9 @@
           <option value="SAR">ريال سعودي</option>
           <option value="USD">دولار أمريكي</option>
         </select>
+
+        <label for="serviceImageInput">صورة الخدمة (اختياري)</label>
+        <input id="serviceImageInput" type="file" accept="image/jpeg,image/png,image/webp">
 
         <div class="service-form-actions">
           <button class="dashboard-button" id="saveServiceBtn" type="submit">
@@ -956,6 +1013,52 @@
 
       <p id="availabilityStatus" class="dashboard-status"
         role="status" aria-live="polite"></p>
+
+      <hr style="margin:24px 0;border:0;border-top:1px solid #e8e8df;">
+      <h3>☕ أوقات الاستراحة اليومية</h3>
+      <p style="font-size:13px;color:#75817b;">حدد فترات الاستراحة اليومية (مثل استراحة الغداء أو الصلاة) ليتم استبعادها من المواعيد المتاحة تلقائياً.</p>
+      <div id="breaksList" style="margin:12px 0;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;background:#f8f8f4;padding:12px;border-radius:12px;">
+        <div>
+          <label for="breakWeekday" style="margin:0 0 4px;">اليوم</label>
+          <select id="breakWeekday" style="min-height:40px;">
+            <option value="0">الأحد</option><option value="1">الإثنين</option><option value="2">الثلاثاء</option>
+            <option value="3">الأربعاء</option><option value="4">الخميس</option><option value="5">الجمعة</option><option value="6">السبت</option>
+          </select>
+        </div>
+        <div><label for="breakStart" style="margin:0 0 4px;">من</label><input type="time" id="breakStart" value="13:00" style="min-height:40px;"></div>
+        <div><label for="breakEnd" style="margin:0 0 4px;">إلى</label><input type="time" id="breakEnd" value="14:00" style="min-height:40px;"></div>
+        <button type="button" id="addBreakBtn" class="dashboard-button" style="margin:0;min-height:40px;">＋ إضافة استراحة</button>
+      </div>
+      <p id="breaksStatus" class="dashboard-status"></p>
+
+      <hr style="margin:24px 0;border:0;border-top:1px solid #e8e8df;">
+      <h3>🌴 أيام الإجازات والاستثناءات</h3>
+      <p style="font-size:13px;color:#75817b;">أغلق يوماً محدداً أو فترة زمنية محددة لعدم استقبال الحجوزات فيه.</p>
+      <div id="daysOffList" style="margin:12px 0;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;background:#f8f8f4;padding:12px;border-radius:12px;">
+        <div><label for="dayOffDate" style="margin:0 0 4px;">التاريخ</label><input type="date" id="dayOffDate" style="min-height:40px;"></div>
+        <div><label for="dayOffReason" style="margin:0 0 4px;">السبب</label><input type="text" id="dayOffReason" placeholder="إجازة رسمية..." style="min-height:40px;"></div>
+        <button type="button" id="addDayOffBtn" class="dashboard-button" style="margin:0;min-height:40px;">＋ إغلاق هذا اليوم</button>
+      </div>
+      <p id="daysOffStatus" class="dashboard-status"></p>
+    </section>
+
+    <!-- تبويب: عملائي -->
+    <section id="providerCustomersSection" class="dashboard-card provider-tab-content" style="display:none;">
+      <h2>👥 سجل عملاء النشاط</h2>
+      <p style="color:#666;font-size:13px;">العملاء الذين سبق لهم الحجز لدى نشاطك، مع سجل زياراتهم وملاحظاتك الخاصة.</p>
+      <input type="text" id="providerCustomerSearch" placeholder="🔍 ابحث باسم العميل أو رقم هاتفه..." style="max-width:340px;margin-bottom:14px;">
+      <p id="providerCustomersStatus" class="dashboard-status"></p>
+      <div id="providerCustomersList"></div>
+    </section>
+
+    <!-- تبويب: التقييمات والردود -->
+    <section id="providerReviewsSection" class="dashboard-card provider-tab-content" style="display:none;">
+      <h2>⭐ تقييمات العملاء والردود</h2>
+      <p id="providerReviewsSummary" style="font-weight:700;color:#123c32;"></p>
+      <p id="providerReviewsStatus" class="dashboard-status"></p>
+      <div id="providerReviewsList"></div>
     </section>
 
     <!-- تبويب 5: طرق وحسابات الدفع واستلام الحوالات (اليمن) -->
@@ -1062,10 +1165,13 @@
   </div>
 </section>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
 <script src="js/auth.js" defer></script>
 <script src="js/account-ui.js" defer></script>
+<script src="js/notifications-ui.js" defer></script>
 <script src="js/provider-dashboard.js" defer></script>
 <script src="js/provider-gallery.js" defer></script>
+<script src="js/provider-ext.js" defer></script>
 
 </body>
 </html>

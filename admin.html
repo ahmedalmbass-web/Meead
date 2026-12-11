@@ -8,918 +8,288 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Cairo, sans-serif;
-      background: #F6F5F0;
-      color: #202923;
-    }
+    body { margin: 0; font-family: Cairo, sans-serif; background: #F6F5F0; color: #202923; }
     header {
-      background: #173F35;
-      color: white;
-      padding: 24px 18px;
+      background: #173F35; color: white; padding: 18px 22px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     }
-    header h1 { margin: 0 0 5px; font-size: 25px; }
-    header p { margin: 0; color: #e1e7df; font-size: 14px; }
-    main { max-width: 1000px; margin: auto; padding: 20px 14px; }
-    .top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-}
-
-.top > div {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.top button,
-.top .back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  white-space: nowrap;
-  text-align: center;
-}
+    header h1 { margin: 0 0 3px; font-size: 22px; }
+    header p { margin: 0; color: #e1e7df; font-size: 13px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     button, .back {
-      border: 0;
-      border-radius: 10px;
-      padding: 10px 15px;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
+      border: 0; border-radius: 10px; padding: 9px 14px; font: inherit; font-weight: 700;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+      transition: transform .15s, opacity .15s;
     }
+    button:hover, .back:hover { transform: translateY(-1px); }
+    button:disabled { opacity: .6; cursor: wait; transform: none; }
     button { background: #173F35; color: white; }
+    .btn-gold { background: #d8bd7c; color: #173F35; }
+    .btn-danger { background: #a32626; color: #fff; }
+    .btn-outline { background: #fff; color: #173F35; border: 1px solid #d5ceba; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
     .back { background: #e8e8df; color: #173F35; }
-    #message {
-      padding: 14px;
-      border-radius: 12px;
-      background: white;
-      margin-bottom: 18px;
-      line-height: 1.8;
+
+    .admin-shell { max-width: 1280px; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: 240px 1fr; gap: 18px; align-items: start; }
+    .admin-sidebar {
+      background: #fff; border: 1px solid #e9e7df; border-radius: 16px; padding: 12px;
+      position: sticky; top: 16px; display: flex; flex-direction: column; gap: 6px;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-      gap: 12px;
+    .admin-nav-btn {
+      width: 100%; text-align: right; justify-content: flex-start; background: transparent;
+      color: #202923; padding: 10px 12px; border-radius: 10px; font-size: 14px;
     }
+    .admin-nav-btn:hover { background: #f6f5f0; transform: none; }
+    .admin-nav-btn.active { background: #173F35; color: #fff; }
+
+    .admin-content { min-width: 0; }
+    #message { padding: 13px 16px; border-radius: 12px; background: white; margin-bottom: 16px; border: 1px solid #e9e7df; }
+    .error { color: #a32626; border-color: #f0c2c2 !important; }
+    .success { color: #17633e; border-color: #b7dec8 !important; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
     .card {
-      background: white;
-      border: 1px solid #e9e7df;
-      border-radius: 15px;
-      padding: 17px;
-      box-shadow: 0 3px 12px #173f350a;
+      background: white; border: 1px solid #e9e7df; border-radius: 15px; padding: 16px;
+      box-shadow: 0 3px 12px #173f350a; margin-bottom: 14px;
     }
-    .card .label { font-size: 13px; color: #68736b; }
-    .card .number {
-      display: block;
-      font-size: 29px;
-      font-weight: 800;
-      color: #173F35;
-      margin-top: 7px;
-      overflow-wrap: anywhere;
+    .card .label { font-size: 12px; color: #68736b; font-weight: 700; }
+    .card .number { display: block; font-size: 26px; font-weight: 800; color: #173F35; margin-top: 6px; }
+    .section-title { margin: 18px 0 10px; font-size: 18px; color: #173F35; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .toolbar input, .toolbar select {
+      padding: 9px 12px; border: 1px solid #d5ceba; border-radius: 9px; font: inherit; font-size: 13px; background: #fff;
     }
-    .section-title { margin: 25px 0 12px; font-size: 19px; }
-    .error { color: #a32626; }
-    .success { color: #17633e; }
-    footer { text-align: center; padding: 25px 12px; color: #68736b; font-size: 12px; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 680px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #eee; text-align: right; vertical-align: middle; }
+    th { background: #f8f7f2; color: #173F35; font-weight: 800; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .badge-ok { background: #e8f5ee; color: #17633e; }
+    .badge-warn { background: #fef5e2; color: #9c6500; }
+    .badge-err { background: #fdeaea; color: #a32626; }
+    .badge-muted { background: #eff1ef; color: #56635c; }
 
-    
-    /* تحسين عرض لوحة الإدارة على الهواتف */
-    @media (max-width: 600px) {
-      .grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-      }
-
-      .card {
-        min-width: 0;
-        padding: 12px;
-        overflow-wrap: anywhere;
-      }
-
-      .section-title {
-        font-size: 17px;
-        margin: 20px 0 10px;
-      }
-
-      #usersList,
-      #providersList,
-      #bookingsList {
-        max-width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-      }
-
-      #usersList table,
-      #providersList table,
-      #bookingsList table {
-        min-width: 650px;
-      }
-
-      #usersList th,
-      #usersList td,
-      #providersList th,
-      #providersList td,
-      #bookingsList th,
-      #bookingsList td {
-        white-space: nowrap;
-        font-size: 13px;
-      }
-
-      .top {
-  align-items: stretch;
-}
-
-.top > strong {
-  width: 100%;
-}
-
-.top > div {
-  display: grid;
-  grid-template-columns: 1fr;
-  width: 100%;
-  gap: 10px;
-}
-
-.top button,
-.top .back {
-  width: 100%;
-  min-height: 46px;
-  margin: 0;
-}
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 35, 29, 0.55); z-index: 3000;
+      display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
     }
+    .modal-backdrop[hidden] { display: none; }
+    .modal-card {
+      background: #fff; border-radius: 16px; width: min(760px, 100%); max-height: 90vh;
+      overflow-y: auto; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 10px; margin-bottom: 14px; }
+    .modal-header h3 { margin: 0; color: #173F35; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .form-grid label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #173F35; }
+    .form-grid input, .form-grid select, .form-grid textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid #d5ceba; border-radius: 8px; font: inherit; font-size: 13px;
+    }
+    footer { text-align: center; padding: 22px 12px; color: #68736b; font-size: 12px; }
 
+    @media (max-width: 860px) {
+      .admin-shell { grid-template-columns: 1fr; }
+      .admin-sidebar { position: static; flex-direction: row; overflow-x: auto; }
+      .admin-nav-btn { width: auto; white-space: nowrap; }
+    }
   </style>
 </head>
 <body>
   <header>
-    <h1>ميعاد | لوحة الإدارة</h1>
-    <p>نظرة عامة على المنصة وأرقامها</p>
+    <div>
+      <h1>ميعاد | لوحة تحكم الإدارة</h1>
+      <p>إدارة شاملة للمنصة، الأنشطة، العملاء، الحجوزات، التقييمات والتقارير</p>
+    </div>
+    <div class="top-actions">
+      <button id="refreshBtn" type="button" class="btn-gold">↻ تحديث البيانات</button>
+      <a class="back" href="index.html">العودة للموقع</a>
+      <button id="logoutBtn" type="button" class="btn-outline">تسجيل الخروج</button>
+    </div>
   </header>
 
-  <main>
-    <div class="top">
-      <strong>إحصائيات المنصة</strong>
-      <div>
-        
-<button id="refreshBtn" type="button">تحديث الإحصائيات</button>
-<button id="logoutBtn" type="button">تسجيل الخروج</button>
-<a class="back" href="index.html">العودة للموقع</a>
+  <div class="admin-shell">
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="أقسام الإدارة">
+      <button type="button" class="admin-nav-btn active" data-tab="tabOverview">📊 الإحصائيات والرسوم</button>
+      <button type="button" class="admin-nav-btn" data-tab="tabProvidersUsers">👔 أصحاب الأنشطة</button>
+      <button type="button" class="admin-nav-btn" data-tab="tabCustomers">👥 العملاء</button>
+      <button type="button" class="admin-nav-btn" data-tab="tabBusinesses">🏢 الأنشطة والخدمات</button>
+      <button type="button" class="admin-nav-btn" data-tab="tabBookings">📅 إدارة الحجوزات</button>
+      <button type="button" class="admin-nav-btn" data-tab="tabReviews">⭐ التقييمات</button>
+      <button type="button" class="admin-nav-btn" data-tab="tabReports">📈 التقارير المتقدمة</button>
+      <button type="button" class="admin-nav-btn" data-tab="tabLogs">🛡️ سجل عمليات الإدارة</button>
+    </aside>
 
-      </div>
-    </div>
+    <main class="admin-content">
+      <div id="message" role="status" aria-live="polite">جارٍ التحقق من صلاحية المدير وتحميل البيانات...</div>
 
-    <div id="message" role="status" aria-live="polite">جارٍ التحقق من صلاحية المدير وتحميل الإحصائيات...</div>
-    <div id="dashboard" hidden>
-      <h2 class="section-title">المستخدمون</h2>
-      <div class="grid">
-        <div class="card"><span class="label">إجمالي الحسابات</span><strong class="number" id="usersTotal">—</strong></div>
-        <div class="card"><span class="label">العملاء</span><strong class="number" id="customers">—</strong></div>
-        <div class="card"><span class="label">حسابات أصحاب الأنشطة</span><strong class="number" id="providerAccounts">—</strong></div>
-        <div class="card"><span class="label">المديرون</span><strong class="number" id="admins">—</strong></div>
-      </div>
-
-      <h2 class="section-title">الأنشطة التجارية</h2>
-      <div class="grid">
-        <div class="card"><span class="label">إجمالي الأنشطة</span><strong class="number" id="providersTotal">—</strong></div>
-        <div class="card"><span class="label">الأنشطة المنشورة</span><strong class="number" id="published">—</strong></div>
-        <div class="card"><span class="label">الأنشطة غير المنشورة</span><strong class="number" id="unpublished">—</strong></div>
-        <div class="card"><span class="label">إجمالي الخدمات</span><strong class="number" id="servicesTotal">—</strong></div>
-      </div>
-
-      <h2 class="section-title">الحجوزات</h2>
-      <div class="grid">
-        <div class="card"><span class="label">إجمالي الحجوزات</span><strong class="number" id="bookingsTotal">—</strong></div>
-        <div class="card"><span class="label">قيد الانتظار</span><strong class="number" id="pending">—</strong></div>
-        <div class="card"><span class="label">المؤكدة</span><strong class="number" id="confirmed">—</strong></div>
-        <div class="card"><span class="label">الملغاة</span><strong class="number" id="cancelled">—</strong></div>
-        <div class="card"><span class="label">المواعيد المكتملة</span><strong class="number" id="completed">—</strong></div>
-      </div>
-
-      
-      <h2 class="section-title">تحليلات البحث</h2>
-
-      <div class="grid">
-        <div class="card">
-          <span class="label">إجمالي عمليات البحث</span>
-          <strong class="number" id="totalSearches">—</strong>
-        </div>
-
-        <div class="card">
-          <span class="label">عمليات البحث دون نتائج</span>
-          <strong class="number" id="searchesWithoutResults">—</strong>
-        </div>
-      </div>
-
-      <div class="card" style="margin-top:12px">
-        <h3>الأكثر بحثًا</h3>
-        <div id="popularSearches">
-          <p>ستظهر العبارات بعد تحميل الإحصائيات.</p>
-        </div>
-      </div>
-
-      <div class="card" style="margin-top:12px">
-        <h3>عمليات البحث دون نتائج</h3>
-        <div id="noResultsSearches">
-          <p>ستظهر العبارات هنا بعد تحميل الإحصائيات.</p>
-        </div>
-      </div>
-
-
-            <h2 class="section-title">إدارة المستخدمين</h2>
-      <div class="card">
-        <p>عرض حسابات المستخدمين المسجلة في منصة ميعاد.</p>
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
-          <button id="loadUsersBtn" type="button">عرض المستخدمين</button>
-          <input type="text" id="filterUsersInput" placeholder="🔍 فلترة المستخدمين بالاسم، البريد، أو الهاتف..." style="padding:9px 12px;border:1px solid #d5ceba;border-radius:8px;font-size:13px;width:100%;max-width:340px;display:none;">
-        </div>
-        <p id="usersMessage" role="status" aria-live="polite"></p>
-        <div id="usersList"></div>
-      </div>
-
-      
-      <h2 class="section-title">تحليلات المنصة</h2>
-      <div class="grid">
-        <div class="card">
-          <h3>حالة الحجوزات</h3>
-          <div id="bookingChart"
-               role="img"
-               aria-label="رسم يوضح حالات الحجوزات"
-               style="min-height: 220px;">
-            <p>سيظهر الرسم بعد إضافة كود التحليلات.</p>
+      <div id="dashboard" hidden>
+        <!-- Tab 1: Overview & Charts -->
+        <section id="tabOverview" class="admin-tab">
+          <h2 class="section-title">المؤشرات الرئيسية للمنصة</h2>
+          <div class="grid">
+            <div class="card"><span class="label">إجمالي العملاء</span><strong class="number" id="customers">—</strong></div>
+            <div class="card"><span class="label">إجمالي أصحاب الأنشطة</span><strong class="number" id="providerAccounts">—</strong></div>
+            <div class="card"><span class="label">إجمالي الأنشطة</span><strong class="number" id="providersTotal">—</strong></div>
+            <div class="card"><span class="label">إجمالي الخدمات</span><strong class="number" id="servicesTotal">—</strong></div>
+            <div class="card"><span class="label">إجمالي الحجوزات</span><strong class="number" id="bookingsTotal">—</strong></div>
+            <div class="card"><span class="label">حجوزات اليوم</span><strong class="number" id="bookingsToday">—</strong></div>
+            <div class="card"><span class="label">قيد الانتظار</span><strong class="number" id="pending">—</strong></div>
+            <div class="card"><span class="label">المؤكدة</span><strong class="number" id="confirmed">—</strong></div>
+            <div class="card"><span class="label">المكتملة</span><strong class="number" id="completed">—</strong></div>
+            <div class="card"><span class="label">الملغاة</span><strong class="number" id="cancelled">—</strong></div>
+            <div class="card"><span class="label">المرفوضة</span><strong class="number" id="rejected">—</strong></div>
           </div>
-        </div>
 
-        <div class="card">
-          <h3>توزيع المستخدمين</h3>
-          <div id="usersChart"
-               role="img"
-               aria-label="رسم يوضح أنواع المستخدمين"
-               style="min-height: 220px;">
-            <p>سيظهر الرسم بعد إضافة كود التحليلات.</p>
+          <h2 class="section-title">الرسوم البيانية التفاعلية</h2>
+          <div class="charts-grid">
+            <div class="card"><h3>الحجوزات اليومية</h3><canvas id="chartDailyBookings" height="190"></canvas></div>
+            <div class="card"><h3>الحجوزات الأسبوعية</h3><canvas id="chartWeeklyBookings" height="190"></canvas></div>
+            <div class="card"><h3>الحجوزات الشهرية</h3><canvas id="chartMonthlyBookings" height="190"></canvas></div>
+            <div class="card"><h3>نمو العملاء</h3><canvas id="chartCustomersGrowth" height="190"></canvas></div>
+            <div class="card"><h3>نمو أصحاب الأنشطة</h3><canvas id="chartProvidersGrowth" height="190"></canvas></div>
+            <div class="card"><h3>توزيع الحجوزات حسب الحالة</h3><canvas id="chartBookingsStatus" height="190"></canvas></div>
           </div>
-        </div>
+        </section>
+
+        <!-- Tab 2: Provider Owners -->
+        <section id="tabProvidersUsers" class="admin-tab" hidden>
+          <div class="card">
+            <h2 class="section-title" style="margin-top:0">إدارة أصحاب الأنشطة</h2>
+            <div class="toolbar">
+              <input type="text" id="filterProviderUsers" placeholder="🔍 بحث بالاسم، الهاتف، أو البريد..." style="flex:1;min-width:220px">
+              <button type="button" id="reloadProviderUsersBtn" class="btn-outline">↻ تحديث</button>
+            </div>
+            <p id="providerUsersStatus"></p>
+            <div class="table-wrap" id="providerUsersTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- Tab 3: Customers -->
+        <section id="tabCustomers" class="admin-tab" hidden>
+          <div class="card">
+            <h2 class="section-title" style="margin-top:0">إدارة العملاء</h2>
+            <div class="toolbar">
+              <input type="text" id="filterCustomersInput" placeholder="🔍 بحث بالاسم، الهاتف، أو البريد..." style="flex:1;min-width:220px">
+              <select id="filterCustomerState">
+                <option value="">كل الحالات</option>
+                <option value="1">حساب نشط</option>
+                <option value="0">حساب معطل</option>
+              </select>
+              <button type="button" id="reloadCustomersBtn" class="btn-outline">↻ تحديث</button>
+            </div>
+            <p id="customersStatus"></p>
+            <div class="table-wrap" id="customersTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- Tab 4: Businesses & Services -->
+        <section id="tabBusinesses" class="admin-tab" hidden>
+          <div class="card">
+            <h2 class="section-title" style="margin-top:0">إدارة الأنشطة والخدمات</h2>
+            <div class="toolbar">
+              <input type="text" id="filterBusinessesText" placeholder="🔍 بحث باسم النشاط أو المالك..." style="flex:1;min-width:200px">
+              <select id="filterBusinessCity"><option value="">كل المحافظات/المدن</option></select>
+              <select id="filterBusinessCategory"><option value="">كل التصنيفات</option></select>
+              <select id="filterBusinessStatus">
+                <option value="">كل الحالات</option>
+                <option value="published">منشور</option>
+                <option value="unpublished">غير منشور / معطل</option>
+                <option value="rejected">مرفوض</option>
+              </select>
+              <button type="button" id="reloadBusinessesBtn" class="btn-outline">↻ تحديث</button>
+            </div>
+            <p id="businessesStatus"></p>
+            <div class="table-wrap" id="businessesTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- Tab 5: Bookings -->
+        <section id="tabBookings" class="admin-tab" hidden>
+          <div class="card">
+            <h2 class="section-title" style="margin-top:0">إدارة جميع حجوزات المنصة</h2>
+            <div class="toolbar">
+              <input type="text" id="filterBookingsText" placeholder="🔍 رقم الحجز، اسم العميل، أو النشاط..." style="flex:1;min-width:220px">
+              <input type="date" id="filterBookingsDate">
+              <select id="filterBookingsStatus">
+                <option value="">كل الحالات</option>
+                <option value="pending">قيد الانتظار</option>
+                <option value="confirmed">مؤكد</option>
+                <option value="completed">مكتمل</option>
+                <option value="cancelled">ملغي</option>
+                <option value="rejected">مرفوض</option>
+              </select>
+              <button type="button" id="reloadBookingsBtn" class="btn-outline">↻ تحديث</button>
+            </div>
+            <p id="bookingsStatus"></p>
+            <div class="table-wrap" id="bookingsTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- Tab 6: Reviews -->
+        <section id="tabReviews" class="admin-tab" hidden>
+          <div class="card">
+            <h2 class="section-title" style="margin-top:0">متوسط تقييمات الأنشطة</h2>
+            <div class="table-wrap" id="providerAveragesWrap"></div>
+          </div>
+          <div class="card">
+            <h2 class="section-title" style="margin-top:0">جميع التقييمات</h2>
+            <p id="reviewsStatus"></p>
+            <div class="table-wrap" id="reviewsTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- Tab 7: Advanced Reports -->
+        <section id="tabReports" class="admin-tab" hidden>
+          <div class="card">
+            <h2 class="section-title" style="margin-top:0">استخراج التقارير حسب الفترة الزمنية</h2>
+            <div class="toolbar">
+              <label>من: <input type="date" id="reportStartDate"></label>
+              <label>إلى: <input type="date" id="reportEndDate"></label>
+              <button type="button" id="runReportBtn" class="btn-gold">عرض التقرير</button>
+            </div>
+            <div class="grid" style="margin-top:10px">
+              <div class="card"><span class="label">الحجوزات خلال الفترة</span><strong class="number" id="repRangeTotal">—</strong></div>
+              <div class="card"><span class="label">معدل الإكمال</span><strong class="number" id="repCompletionRate">—</strong></div>
+              <div class="card"><span class="label">معدل الإلغاء</span><strong class="number" id="repCancellationRate">—</strong></div>
+              <div class="card"><span class="label">إجمالي عمليات البحث</span><strong class="number" id="totalSearches">—</strong></div>
+              <div class="card"><span class="label">بحث بدون نتائج</span><strong class="number" id="searchesWithoutResults">—</strong></div>
+            </div>
+          </div>
+          <div class="charts-grid" id="reportsListsGrid"></div>
+        </section>
+
+        <!-- Tab 8: Audit Logs -->
+        <section id="tabLogs" class="admin-tab" hidden>
+          <div class="card">
+            <h2 class="section-title" style="margin-top:0">سجل عمليات الإدارة</h2>
+            <div class="toolbar">
+              <button type="button" id="reloadLogsBtn" class="btn-outline">↻ تحديث السجل</button>
+            </div>
+            <p id="logsStatus"></p>
+            <div class="table-wrap" id="logsTableWrap"></div>
+          </div>
+        </section>
       </div>
+    </main>
+  </div>
 
-
-      
-      <h2 class="section-title">إدارة الأنشطة التجارية</h2>
-      <div class="card">
-        <p>عرض الأنشطة التجارية المسجلة في منصة ميعاد.</p>
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
-          <button id="loadProvidersBtn" type="button">عرض الأنشطة التجارية</button>
-          <input type="text" id="filterProvidersInput" placeholder="🔍 فلترة الأنشطة بالاسم، المدينة، أو التصنيف..." style="padding:9px 12px;border:1px solid #d5ceba;border-radius:8px;font-size:13px;width:100%;max-width:340px;display:none;">
-        </div>
-        <p id="providersMessage" role="status" aria-live="polite"></p>
-        <div id="providersList"></div>
+  <!-- Shared Admin Detail / Edit Modal -->
+  <div id="adminModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="adminModalTitle">تفاصيل</h3>
+        <button type="button" id="closeAdminModal" class="btn-outline btn-sm">✕ إغلاق</button>
       </div>
-
-      
-      <h2 class="section-title">إدارة الحجوزات</h2>
-      <div class="card">
-        <p>عرض حجوزات العملاء ومواعيدهم وحالة كل حجز.</p>
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
-          <button id="loadBookingsBtn" type="button">عرض الحجوزات</button>
-          <input type="text" id="filterBookingsInput" placeholder="🔍 فلترة الحجوزات بالعميل، النشاط، أو التاريخ..." style="padding:9px 12px;border:1px solid #d5ceba;border-radius:8px;font-size:13px;width:100%;max-width:340px;display:none;">
-        </div>
-        <p id="bookingsMessage" role="status" aria-live="polite"></p>
-        <div id="bookingsList"></div>
-      </div>
-
-
+      <div id="adminModalBody"></div>
     </div>
-  </main>
+  </div>
 
-  <footer>ميعاد — إدارة المنصة</footer>
+  <footer>منصة ميعاد • لوحة الإدارة المركزية</footer>
 
-  <script>
-    "use strict";
-
-    const message = document.getElementById("message");
-    const dashboard = document.getElementById("dashboard");
-
-    
-    function renderAdminCharts(stats) {
-      const bookingChart = document.getElementById("bookingChart");
-      const usersChart = document.getElementById("usersChart");
-
-      const makeChart = (items, total) => {
-        const wrapper = document.createElement("div");
-        wrapper.style.display = "grid";
-        wrapper.style.gap = "14px";
-
-        items.forEach((item) => {
-          const row = document.createElement("div");
-
-          const label = document.createElement("div");
-          label.style.display = "flex";
-          label.style.justifyContent = "space-between";
-          label.style.gap = "8px";
-          label.style.marginBottom = "5px";
-          label.style.fontSize = "14px";
-
-          const name = document.createElement("span");
-          name.textContent = item.label;
-
-          const value = document.createElement("strong");
-          value.textContent = Number(item.value || 0).toLocaleString("ar");
-
-          label.append(name, value);
-
-          const track = document.createElement("div");
-          track.style.height = "10px";
-          track.style.background = "#e9e7df";
-          track.style.borderRadius = "8px";
-          track.style.overflow = "hidden";
-
-          const bar = document.createElement("div");
-          bar.style.height = "100%";
-          bar.style.width = total > 0
-            ? `${Math.min(100, Math.max(0, Number(item.value || 0) / total * 100))}%`
-            : "0%";
-          bar.style.background = item.color;
-          bar.style.borderRadius = "8px";
-          bar.style.transition = "width 0.3s ease";
-
-          track.appendChild(bar);
-          row.append(label, track);
-          wrapper.appendChild(row);
-        });
-
-        return wrapper;
-      };
-
-            bookingChart.replaceChildren(
-        makeChart([
-          { label: "قيد الانتظار", value: stats.bookings.pending, color: "#D7B878" },
-          { label: "مؤكدة", value: stats.bookings.confirmed, color: "#173F35" },
-          { label: "ملغاة", value: stats.bookings.cancelled, color: "#B85C5C" },
-          { label: "مكتملة", value: stats.bookings.completed, color: "#668C80" }
-        ], stats.bookings.total)
-      );
-
-      usersChart.replaceChildren(
-        makeChart([
-          { label: "العملاء", value: stats.users.customers, color: "#173F35" },
-          { label: "أصحاب الأنشطة", value: stats.users.providerAccounts, color: "#D7B878" },
-          { label: "المديرون", value: stats.users.admins, color: "#668C80" }
-        ], stats.users.total)
-      );
-    }
-
-
-    async function loadStats() {
-      message.className = "";
-      message.textContent = "جارٍ تحميل الإحصائيات...";
-      dashboard.hidden = true;
-
-      const token = localStorage.getItem("meead_token");
-
-      if (!token) {
-        message.className = "error";
-        message.textContent = "لم نعثر على جلسة دخول في هذا التبويب. افتح الموقع وسجّل الدخول أولًا، ثم ارجع إلى هذه الصفحة في نفس المتصفح.";
-        return;
-      }
-
-      try {
-        const response = await fetch("/.netlify/functions/admin-stats", {
-          method: "GET",
-          headers: {
-            "Accept": "application/json",
-            "Authorization": "Bearer " + token
-          },
-          cache: "no-store"
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          if (response.status === 401) {
-            throw new Error("انتهت جلسة الدخول أو أن رمز الدخول غير صالح. سجّل الخروج ثم ادخل مجددًا.");
-          }
-          if (response.status === 403) {
-            throw new Error("الحساب الحالي ليس مديرًا. تحقق من دور الحساب في قاعدة البيانات، ثم سجّل الخروج وادخل مجددًا.");
-          }
-          throw new Error(data.message || "تعذر تحميل الإحصائيات.");
-        }
-
-        const s = data.stats;
-        
-        const searchStats = s.searches || {};
-
-        document.getElementById("totalSearches").textContent =
-          Number(searchStats.total || 0).toLocaleString("ar");
-
-        document.getElementById("searchesWithoutResults").textContent =
-          Number(searchStats.withoutResults || 0).toLocaleString("ar");
-
-        function renderSearchList(containerId, items, emptyMessage) {
-          const container = document.getElementById(containerId);
-          container.replaceChildren();
-
-          if (!Array.isArray(items) || items.length === 0) {
-            const p = document.createElement("p");
-            p.textContent = emptyMessage;
-            container.appendChild(p);
-            return;
-          }
-
-          const list = document.createElement("ol");
-          list.style.cssText = "padding-right:24px;line-height:2";
-
-          items.forEach((item) => {
-            const li = document.createElement("li");
-            const term = document.createElement("strong");
-            term.textContent = String(item.searchTerm || "بحث غير محدد");
-
-            const count = document.createElement("span");
-            count.textContent =
-              ` — ${Number(item.count || 0).toLocaleString("ar")} مرة`;
-
-            li.append(term, count);
-            list.appendChild(li);
-          });
-
-          container.appendChild(list);
-        }
-
-        renderSearchList(
-          "popularSearches",
-          searchStats.popular,
-          "لا توجد عمليات بحث مسجلة حتى الآن."
-        );
-
-        renderSearchList(
-          "noResultsSearches",
-          searchStats.noResults,
-          "لا توجد عبارات مسجلة بلا نتائج حتى الآن."
-        );
-
-        renderAdminCharts(s);
-        const values = {
-          usersTotal: s.users.total,
-          customers: s.users.customers,
-          providerAccounts: s.users.providerAccounts,
-          admins: s.users.admins,
-          providersTotal: s.providers.total,
-          published: s.providers.published,
-          unpublished: s.providers.unpublished,
-          servicesTotal: s.services.total,
-          bookingsTotal: s.bookings.total,
-          pending: s.bookings.pending,
-          confirmed: s.bookings.confirmed,
-          cancelled: s.bookings.cancelled,
-          completed: s.bookings.completed
-        };
-
-        for (const [id, value] of Object.entries(values)) {
-          document.getElementById(id).textContent =
-            Number(value).toLocaleString("ar");
-        }
-
-        dashboard.hidden = false;
-        message.className = "success";
-        message.textContent = "تم تحميل الإحصائيات بنجاح.";
-      } catch (error) {
-        message.className = "error";
-        message.textContent = error.message || "تعذر الاتصال بالخادم. حاول مرة أخرى.";
-      }
-    }
-
-    
-const refreshBtn = document.getElementById("refreshBtn");
-
-refreshBtn.addEventListener("click", async () => {
-  refreshBtn.disabled = true;
-  refreshBtn.textContent = "جارٍ التحديث...";
-
-  try {
-    await loadStats();
-  } finally {
-    refreshBtn.disabled = false;
-    refreshBtn.textContent = "تحديث الإحصائيات";
-  }
-});
-
-    
-const logoutBtn = document.getElementById("logoutBtn");
-
-logoutBtn.addEventListener("click", () => {
-  const confirmed = confirm("هل تريد تسجيل الخروج من لوحة الإدارة؟");
-
-  if (!confirmed) {
-    return;
-  }
-
-  localStorage.removeItem("meead_token");
-
-  dashboard.hidden = true;
-  message.className = "success";
-  message.textContent = "تم تسجيل الخروج بنجاح. يمكنك العودة إلى الموقع.";
-
-  logoutBtn.disabled = true;
-  refreshBtn.disabled = true;
-});
-
-
-    
-    const loadUsersBtn = document.getElementById("loadUsersBtn");
-    const usersMessage = document.getElementById("usersMessage");
-    const usersList = document.getElementById("usersList");
-
-    loadUsersBtn.addEventListener("click", async () => {
-      const token = localStorage.getItem("meead_token");
-
-      if (!token) {
-        usersMessage.textContent = "سجّل الدخول أولًا.";
-        return;
-      }
-
-      loadUsersBtn.disabled = true;
-      usersMessage.textContent = "جارٍ تحميل المستخدمين...";
-      usersList.replaceChildren();
-
-      try {
-        const response = await fetch("/.netlify/functions/admin-users", {
-          method: "GET",
-          headers: {
-            "Accept": "application/json",
-            "Authorization": "Bearer " + token
-          },
-          cache: "no-store"
-        });
-
-        const data = await response.json();
-
-        
-if (!response.ok) {
-  if (response.status === 401) {
-    throw new Error("انتهت جلسة الدخول أو أن رمز الدخول غير صالح. سجّل الدخول مجددًا.");
-  }
-
-  if (response.status === 403) {
-    throw new Error("ليس لديك صلاحية المدير لعرض المستخدمين.");
-  }
-
-  throw new Error(data.message || "تعذر تحميل المستخدمين.");
-}
-
-
-        if (!Array.isArray(data.users)) {
-          throw new Error("استجابة المستخدمين غير صالحة.");
-        }
-
-        if (data.users.length === 0) {
-          usersMessage.textContent = "لا توجد حسابات مسجلة.";
-          return;
-        }
-
-        const table = document.createElement("table");
-        table.style.width = "100%";
-        table.style.borderCollapse = "collapse";
-
-        const thead = document.createElement("thead");
-        const headerRow = document.createElement("tr");
-
-        ["رقم الحساب", "الاسم", "البريد الإلكتروني", "الهاتف", "نوع الحساب"]
-          .forEach((label) => {
-            const th = document.createElement("th");
-            th.textContent = label;
-            th.style.padding = "10px";
-            th.style.textAlign = "right";
-            th.style.borderBottom = "1px solid #e9e7df";
-            headerRow.appendChild(th);
-          });
-
-        thead.appendChild(headerRow);
-        table.appendChild(thead);
-
-        const tbody = document.createElement("tbody");
-
-        data.users.forEach((user) => {
-          const row = document.createElement("tr");
-
-          const roleLabels = {
-            customer: "عميل",
-            provider: "صاحب نشاط",
-            admin: "مدير"
-          };
-
-          [
-            user.id,
-            user.name,
-            user.email,
-            user.phone || "—",
-            roleLabels[user.role] || "غير معروف"
-          ].forEach((value) => {
-            const td = document.createElement("td");
-            td.textContent = String(value ?? "—");
-            td.style.padding = "10px";
-            td.style.borderBottom = "1px solid #e9e7df";
-            row.appendChild(td);
-          });
-
-          tbody.appendChild(row);
-        });
-
-        table.appendChild(tbody);
-
-        usersList.appendChild(table);
-        usersMessage.textContent =
-          `تم تحميل ${data.users.length} حسابًا (الحد الأقصى 200).`;
-
-        const filterUsersInput = document.getElementById("filterUsersInput");
-        if (filterUsersInput) {
-          filterUsersInput.style.display = "inline-block";
-          filterUsersInput.value = "";
-          filterUsersInput.oninput = () => {
-            const q = filterUsersInput.value.trim().toLowerCase();
-            tbody.querySelectorAll("tr").forEach(tr => {
-              tr.style.display = tr.textContent.toLowerCase().includes(q) ? "" : "none";
-            });
-          };
-        }
-      } catch (error) {
-        usersMessage.textContent =
-          error.message || "حدث خطأ أثناء تحميل المستخدمين.";
-      } finally {
-        loadUsersBtn.disabled = false;
-      }
-    });
-
-    
-    const loadProvidersBtn = document.getElementById("loadProvidersBtn");
-    const providersMessage = document.getElementById("providersMessage");
-    const providersList = document.getElementById("providersList");
-
-    loadProvidersBtn.addEventListener("click", async () => {
-      const token = localStorage.getItem("meead_token");
-
-      if (!token) {
-        providersMessage.textContent = "سجّل الدخول أولًا.";
-        return;
-      }
-
-      loadProvidersBtn.disabled = true;
-      providersMessage.textContent = "جارٍ تحميل الأنشطة التجارية...";
-      providersList.replaceChildren();
-
-      try {
-        const response = await fetch("/.netlify/functions/admin-providers", {
-          method: "GET",
-          headers: {
-            "Accept": "application/json",
-            "Authorization": "Bearer " + token
-          },
-          cache: "no-store"
-        });
-
-        const data = await response.json();
-
-        
-if (!response.ok) {
-  if (response.status === 401) {
-    throw new Error("انتهت جلسة الدخول أو أن رمز الدخول غير صالح. سجّل الدخول مجددًا.");
-  }
-
-  if (response.status === 403) {
-    throw new Error("ليس لديك صلاحية المدير لعرض الأنشطة التجارية.");
-  }
-
-  throw new Error(data.message || "تعذر تحميل الأنشطة التجارية.");
-}
-
-
-        if (!Array.isArray(data.providers)) {
-          throw new Error("استجابة الأنشطة التجارية غير صالحة.");
-        }
-
-        if (data.providers.length === 0) {
-          providersMessage.textContent = "لا توجد أنشطة تجارية مسجلة.";
-          return;
-        }
-
-        const table = document.createElement("table");
-        table.style.width = "100%";
-        table.style.borderCollapse = "collapse";
-
-        const thead = document.createElement("thead");
-        const headerRow = document.createElement("tr");
-
-        ["رقم النشاط", "اسم النشاط", "التصنيف", "المدينة", "اسم المالك", "حالة النشر"]
-          .forEach((label) => {
-            const th = document.createElement("th");
-            th.textContent = label;
-            th.style.padding = "10px";
-            th.style.textAlign = "right";
-            th.style.borderBottom = "1px solid #e9e7df";
-            headerRow.appendChild(th);
-          });
-
-        thead.appendChild(headerRow);
-        table.appendChild(thead);
-
-        const tbody = document.createElement("tbody");
-
-        data.providers.forEach((provider) => {
-          const row = document.createElement("tr");
-
-          [
-            provider.id,
-            provider.business_name,
-            provider.category,
-            provider.city,
-            provider.owner_name,
-            Number(provider.is_published) === 1 ? "منشور" : "غير منشور"
-          ].forEach((value) => {
-            const td = document.createElement("td");
-            td.textContent = String(value ?? "—");
-            td.style.padding = "10px";
-            td.style.borderBottom = "1px solid #e9e7df";
-            row.appendChild(td);
-          });
-
-          tbody.appendChild(row);
-        });
-
-        table.appendChild(tbody);
-        providersList.appendChild(table);
-        providersMessage.textContent =
-          `تم تحميل ${data.providers.length} نشاطًا تجاريًا (الحد الأقصى 200).`;
-
-        const filterProvidersInput = document.getElementById("filterProvidersInput");
-        if (filterProvidersInput) {
-          filterProvidersInput.style.display = "inline-block";
-          filterProvidersInput.value = "";
-          filterProvidersInput.oninput = () => {
-            const q = filterProvidersInput.value.trim().toLowerCase();
-            tbody.querySelectorAll("tr").forEach(tr => {
-              tr.style.display = tr.textContent.toLowerCase().includes(q) ? "" : "none";
-            });
-          };
-        }
-      } catch (error) {
-        providersMessage.textContent =
-          error.message || "حدث خطأ أثناء تحميل الأنشطة التجارية.";
-      } finally {
-        loadProvidersBtn.disabled = false;
-      }
-    });
-
-    
-    const loadBookingsBtn = document.getElementById("loadBookingsBtn");
-    const bookingsMessage = document.getElementById("bookingsMessage");
-    const bookingsList = document.getElementById("bookingsList");
-
-    loadBookingsBtn.addEventListener("click", async () => {
-      const token = localStorage.getItem("meead_token");
-
-      if (!token) {
-        bookingsMessage.textContent = "سجّل الدخول أولًا.";
-        return;
-      }
-
-      loadBookingsBtn.disabled = true;
-      bookingsMessage.textContent = "جارٍ تحميل الحجوزات...";
-      bookingsList.replaceChildren();
-
-      try {
-        const response = await fetch("/.netlify/functions/admin-bookings", {
-          method: "GET",
-          headers: {
-            "Accept": "application/json",
-            "Authorization": "Bearer " + token
-          },
-          cache: "no-store"
-        });
-
-        const data = await response.json();
-
-        
-if (!response.ok) {
-  if (response.status === 401) {
-    throw new Error("انتهت جلسة الدخول أو أن رمز الدخول غير صالح. سجّل الدخول مجددًا.");
-  }
-
-  if (response.status === 403) {
-    throw new Error("ليس لديك صلاحية المدير لعرض الحجوزات.");
-  }
-
-  throw new Error(data.message || "تعذر تحميل الحجوزات.");
-}
-
-        if (!Array.isArray(data.bookings)) {
-          throw new Error("استجابة الحجوزات غير صالحة.");
-        }
-
-        if (data.bookings.length === 0) {
-          bookingsMessage.textContent = "لا توجد حجوزات مسجلة.";
-          return;
-        }
-
-        const table = document.createElement("table");
-        table.style.width = "100%";
-        table.style.borderCollapse = "collapse";
-
-        const thead = document.createElement("thead");
-        const headerRow = document.createElement("tr");
-
-        [
-          "رقم الحجز",
-          "العميل",
-          "النشاط التجاري",
-          "الخدمة",
-          "التاريخ",
-          "وقت البداية",
-          "وقت النهاية",
-          "الحالة",
-          "السعر"
-        ].forEach((label) => {
-          const th = document.createElement("th");
-          th.textContent = label;
-          th.style.padding = "10px";
-          th.style.textAlign = "right";
-          th.style.borderBottom = "1px solid #e9e7df";
-          headerRow.appendChild(th);
-        });
-
-        thead.appendChild(headerRow);
-        table.appendChild(thead);
-
-        const tbody = document.createElement("tbody");
-
-        const statusLabels = {
-          pending: "قيد الانتظار",
-          confirmed: "مؤكد",
-          cancelled: "ملغي",
-          completed: "مكتمل"
-        };
-
-        data.bookings.forEach((booking) => {
-          const row = document.createElement("tr");
-
-          const price = booking.price == null
-            ? "—"
-            : `${booking.price} ${booking.currency || ""}`.trim();
-
-          [
-            booking.id,
-            booking.customer_name,
-            booking.business_name,
-            booking.service_name,
-            booking.appointment_date,
-            booking.start_time,
-            booking.end_time,
-            statusLabels[booking.status] || booking.status || "—",
-            price
-          ].forEach((value) => {
-            const td = document.createElement("td");
-            td.textContent = String(value ?? "—");
-            td.style.padding = "10px";
-            td.style.borderBottom = "1px solid #e9e7df";
-            row.appendChild(td);
-          });
-
-          tbody.appendChild(row);
-        });
-
-        table.appendChild(tbody);
-        bookingsList.appendChild(table);
-
-        bookingsMessage.textContent =
-          `تم تحميل ${data.bookings.length} حجزًا (الحد الأقصى 200).`;
-
-        const filterBookingsInput = document.getElementById("filterBookingsInput");
-        if (filterBookingsInput) {
-          filterBookingsInput.style.display = "inline-block";
-          filterBookingsInput.value = "";
-          filterBookingsInput.oninput = () => {
-            const q = filterBookingsInput.value.trim().toLowerCase();
-            tbody.querySelectorAll("tr").forEach(tr => {
-              tr.style.display = tr.textContent.toLowerCase().includes(q) ? "" : "none";
-            });
-          };
-        }
-      } catch (error) {
-        bookingsMessage.textContent =
-          error.message || "حدث خطأ أثناء تحميل الحجوزات.";
-      } finally {
-        loadBookingsBtn.disabled = false;
-      }
-    });
-
-
-
-    loadStats();
-  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/notifications-ui.js" defer></script>
+  <script src="js/admin-dashboard.js" defer></script>
 </body>
 </html>
