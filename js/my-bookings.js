@@ -88,6 +88,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       pending: { label: "بانتظار التأكيد", className: "pending" },
       confirmed: { label: "تم تأكيد الحجز", className: "confirmed" },
       cancelled: { label: "تم إلغاء الحجز", className: "cancelled" },
+      rejected: { label: "مرفوض", className: "cancelled" },
       completed: { label: "مكتمل", className: "completed" }
     };
 
@@ -248,13 +249,18 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function renderBooking(booking) {
     const card = createElement("article", "", "customer-booking-card");
+    card.dataset.bookingId = String(booking.id);
+    card.dataset.status = String(booking.status || "");
+    card.dataset.date = String(booking.appointment_date || "");
+    card.dataset.search = `#${booking.id} ${booking.id} ${booking.business_name || ""} ${booking.service_name || ""}`.toLowerCase();
+
     const header = createElement("div", "", "customer-booking-card-header");
     const titleArea = createElement("div", "", "booking-title-area");
 
     titleArea.append(
       createElement(
         "h3",
-        booking.business_name || "نشاط في ميعاد",
+        `#${booking.id} — ${booking.business_name || "نشاط في ميعاد"}`,
         "booking-business-name"
       ),
       createElement(
@@ -380,7 +386,15 @@ document.addEventListener("DOMContentLoaded", async () => {
       actionsRow.appendChild(cancelBtn);
     }
 
-    if (actionsRow.children.length > 0) {
+    if (actionsRow.children.length > 0 || true) {
+      const detailBtn = document.createElement("button");
+      detailBtn.type = "button";
+      detailBtn.style.cssText = "background:#f7f6f0;color:#123c32;border:1px solid #d5ceba;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;";
+      detailBtn.textContent = "🔍 عرض التفاصيل";
+      detailBtn.addEventListener("click", () => {
+        window.dispatchEvent(new CustomEvent("meead:open-booking-detail", { detail: { booking } }));
+      });
+      actionsRow.prepend(detailBtn);
       card.appendChild(actionsRow);
     }
 
@@ -452,6 +466,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         : [];
 
       renderBookings(bookings);
+      window.dispatchEvent(new CustomEvent("meead:customer-bookings-loaded", { detail: { bookings } }));
     } catch (error) {
       console.error("Meead bookings error:", error);
       listElement.replaceChildren();
@@ -519,6 +534,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       const u = auth.getUser();
       if (profName) profName.value = u?.name || "";
       if (profPhone) profPhone.value = u?.phone || "";
+      const profEmail = document.getElementById("profEmail");
+      if (profEmail) profEmail.value = u?.email || "";
       if (profStatus) {
         profStatus.textContent = "";
         profStatus.className = "profile-status-msg";
@@ -585,13 +602,25 @@ document.addEventListener("DOMContentLoaded", async () => {
       e.preventDefault();
       const name = profName.value.trim();
       const phone = profPhone.value.trim();
+      const emailEl = document.getElementById("profEmail");
+      const email = emailEl ? emailEl.value.trim() : undefined;
+      const avatarInput = document.getElementById("profAvatarInput");
+      let avatar_url;
+      if (avatarInput && avatarInput.files && avatarInput.files[0]) {
+        avatar_url = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => resolve(undefined);
+          reader.readAsDataURL(avatarInput.files[0]);
+        });
+      }
       profSubmitBtn.disabled = true;
       profSubmitBtn.textContent = "جارٍ الحفظ...";
       profStatus.textContent = "";
       profStatus.hidden = true;
 
       try {
-        await auth.updateProfile(name, phone);
+        await auth.updateProfile(name, phone, { ...(email ? { email } : {}), ...(avatar_url ? { avatar_url } : {}) });
         profStatus.className = "profile-status-msg success";
         profStatus.textContent = "تم تحديث البيانات بنجاح!";
         profStatus.hidden = false;

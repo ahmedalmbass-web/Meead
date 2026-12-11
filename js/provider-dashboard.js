@@ -128,6 +128,28 @@ document.addEventListener("DOMContentLoaded", () => {
     return data;
   }
 
+  function compressSmallImage(file, maxSide = 600) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.8));
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error("صورة غير صالحة"));
+      };
+      img.src = url;
+    });
+  }
+
   function showMessage(text) {
     message.textContent = text;
   }
@@ -163,11 +185,28 @@ document.addEventListener("DOMContentLoaded", () => {
     editProviderForm.elements.city.value =
       provider.city || "";
 
+    if (editProviderForm.elements.district) {
+      editProviderForm.elements.district.value = provider.district || "";
+    }
+
     editProviderForm.elements.address.value =
       provider.address || "";
 
     editProviderForm.elements.phone.value =
       provider.phone || "";
+
+    if (editProviderForm.elements.email) {
+      editProviderForm.elements.email.value = provider.email || "";
+    }
+    if (editProviderForm.elements.latitude) {
+      editProviderForm.elements.latitude.value = provider.latitude ?? "";
+    }
+    if (editProviderForm.elements.longitude) {
+      editProviderForm.elements.longitude.value = provider.longitude ?? "";
+    }
+    if (editProviderForm.elements.social_links) {
+      editProviderForm.elements.social_links.value = provider.social_links || "";
+    }
 
     editProviderForm.elements.description.value =
       provider.description || "";
@@ -213,10 +252,22 @@ document.addEventListener("DOMContentLoaded", () => {
       business_name: editProviderForm.elements.business_name.value.trim(),
       category: editProviderForm.elements.category.value.trim(),
       city: editProviderForm.elements.city.value.trim(),
+      district: editProviderForm.elements.district ? editProviderForm.elements.district.value.trim() : "",
       address: editProviderForm.elements.address.value.trim(),
       phone,
+      email: editProviderForm.elements.email ? editProviderForm.elements.email.value.trim() : "",
+      latitude: editProviderForm.elements.latitude ? editProviderForm.elements.latitude.value : "",
+      longitude: editProviderForm.elements.longitude ? editProviderForm.elements.longitude.value : "",
+      social_links: editProviderForm.elements.social_links ? editProviderForm.elements.social_links.value.trim() : "",
       description: editProviderForm.elements.description.value.trim()
     };
+
+    const logoInput = document.getElementById("editBusinessLogo");
+    if (logoInput && logoInput.files && logoInput.files[0]) {
+      try {
+        payload.logo_url = await compressSmallImage(logoInput.files[0], 400);
+      } catch {}
+    }
 
     saveProviderChanges.disabled = true;
     cancelProviderEdit.disabled = true;
@@ -539,8 +590,37 @@ document.addEventListener("DOMContentLoaded", () => {
         await changeServiceStatus(service, toggleButton);
       });
 
-      actions.append(editButton, toggleButton);
-      card.append(state, title, description, meta, actions);
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "service-action-btn";
+      deleteButton.style.cssText = "background:#fff;color:#a33c36;border:1px solid #a33c3650;";
+      deleteButton.textContent = "حذف";
+      deleteButton.addEventListener("click", async () => {
+        if (!confirm(`هل أنت متأكد من حذف خدمة "${service.name}"؟`)) return;
+        deleteButton.disabled = true;
+        try {
+          const res = await request(SERVICE_API, {
+            method: "POST",
+            body: JSON.stringify({ action: "delete", provider_id: selectedProviderId(), service_id: Number(service.id) })
+          });
+          providerServicesStatus.textContent = res.message || "تم حذف الخدمة.";
+          await loadServices();
+        } catch (err) {
+          providerServicesStatus.textContent = err.message || "تعذر حذف الخدمة.";
+          deleteButton.disabled = false;
+        }
+      });
+
+      actions.append(editButton, toggleButton, deleteButton);
+      if (service.image_url) {
+        const thumb = document.createElement("img");
+        thumb.src = service.image_url;
+        thumb.alt = service.name;
+        thumb.style.cssText = "width:100%;max-height:130px;object-fit:cover;border-radius:10px;margin-bottom:8px;";
+        card.append(state, thumb, title, description, meta, actions);
+      } else {
+        card.append(state, title, description, meta, actions);
+      }
 
       providerServicesList.appendChild(card);
     });
@@ -672,12 +752,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!providerTabsNav) return;
     const tabButtons = providerTabsNav.querySelectorAll(".tab-btn");
     const galleryTabSection = document.getElementById("galleryTabSection");
+    const providerCustomersSection = document.getElementById("providerCustomersSection");
+    const providerReviewsSection = document.getElementById("providerReviewsSection");
     const tabContents = [
       providerBookings,
       tabProfileSection,
       serviceManagement,
       galleryTabSection,
       availabilityManagement,
+      providerCustomersSection,
+      providerReviewsSection,
       paymentManagement
     ].filter(Boolean);
 
@@ -710,6 +794,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else if (targetId === "serviceManagement") {
           loadServices();
         }
+        window.dispatchEvent(new CustomEvent("meead:provider-tab-change", { detail: { targetId, providerId: selectedProviderId() } }));
       });
     });
   }
@@ -785,12 +870,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const title = document.createElement("h3");
       title.style.cssText = "margin:0;color:#123c32;font-size:17px;";
-      title.textContent = booking.service_name || "حجز خدمة";
+      title.textContent = `#${booking.id} — ${booking.service_name || "حجز خدمة"}`;
 
       const labels = {
         pending: "⏳ بانتظار التأكيد والدفع",
         confirmed: "✅ موعد مؤكد",
         cancelled: "❌ موعد ملغي",
+        rejected: "🚫 موعد مرفوض",
         completed: "🏁 موعد مكتمل"
       };
 
@@ -798,6 +884,7 @@ document.addEventListener("DOMContentLoaded", () => {
         pending: { bg: "#fef8e7", color: "#a33c36", border: "#f2d184" },
         confirmed: { bg: "#eef7f0", color: "#28613f", border: "#a6d7b2" },
         cancelled: { bg: "#fdf2f2", color: "#a33c36", border: "#f3b8b8" },
+        rejected: { bg: "#fdf2f2", color: "#a33c36", border: "#f3b8b8" },
         completed: { bg: "#f3f5f4", color: "#55645f", border: "#c5d1cb" }
       };
 
@@ -890,10 +977,32 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         });
 
+        const rejectBtn = document.createElement("button");
+        rejectBtn.type = "button";
+        rejectBtn.textContent = "🚫 رفض الحجز";
+        rejectBtn.style.cssText = "background:#fff;color:#a33c36;border:1px solid #a33c3660;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:bold;cursor:pointer;font-family:inherit;transition:all .2s;";
+
+        rejectBtn.addEventListener("click", async () => {
+          const reason = prompt("اكتب سبب الرفض (اختياري):") || "";
+          card.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+          providerBookingsStatus.textContent = "جارٍ رفض الحجز...";
+          try {
+            const res = await request(BOOKING_MANAGE_API, {
+              method: "POST",
+              body: JSON.stringify({ booking_id: Number(booking.id), status: "rejected", rejection_reason: reason })
+            });
+            providerBookingsStatus.textContent = res.message || "تم رفض الحجز.";
+            await loadProviderBookings();
+          } catch (err) {
+            providerBookingsStatus.textContent = err.message || "تعذر رفض الحجز.";
+            card.querySelectorAll("button").forEach((b) => { b.disabled = false; });
+          }
+        });
+
         const cancelBtn = document.createElement("button");
         cancelBtn.type = "button";
-        cancelBtn.textContent = "❌ رفض / إلغاء الحجز";
-        cancelBtn.style.cssText = "background:#fff;color:#a33c36;border:1px solid #a33c3660;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:bold;cursor:pointer;font-family:inherit;transition:all .2s;";
+        cancelBtn.textContent = "❌ إلغاء الحجز";
+        cancelBtn.style.cssText = "background:#fff;color:#75817b;border:1px solid #d5ceba;border-radius:10px;padding:9px 16px;font-size:13px;font-weight:bold;cursor:pointer;font-family:inherit;transition:all .2s;";
 
         cancelBtn.addEventListener("click", async () => {
           if (!confirm("هل أنت متأكد من رغبتك في إلغاء هذا الحجز؟")) return;
@@ -912,7 +1021,7 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         });
 
-        actionsBar.append(confirmBtn, cancelBtn);
+        actionsBar.append(confirmBtn, rejectBtn, cancelBtn);
       } else if (booking.status === "confirmed") {
         const completeBtn = document.createElement("button");
         completeBtn.type = "button";
@@ -959,6 +1068,53 @@ document.addEventListener("DOMContentLoaded", () => {
 
         actionsBar.append(completeBtn, cancelBtn);
       }
+
+      // ملاحظة داخلية خاصة بصاحب النشاط + سجل تغييرات الحالة
+      const noteRow = document.createElement("div");
+      noteRow.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;";
+      const noteInput = document.createElement("input");
+      noteInput.type = "text";
+      noteInput.placeholder = "ملاحظة داخلية خاصة بك حول هذا الحجز...";
+      noteInput.value = booking.internal_notes || "";
+      noteInput.style.cssText = "flex:1;min-width:200px;min-height:36px;padding:6px 10px;border:1px solid #d5ceba;border-radius:8px;font-size:12px;";
+      const saveNoteBtn = document.createElement("button");
+      saveNoteBtn.type = "button";
+      saveNoteBtn.textContent = "حفظ الملاحظة";
+      saveNoteBtn.style.cssText = "background:#f0eee4;color:#123c32;border:1px solid #d5ceba;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:bold;cursor:pointer;";
+      saveNoteBtn.addEventListener("click", async () => {
+        saveNoteBtn.disabled = true;
+        try {
+          await request(BOOKING_MANAGE_API, {
+            method: "POST",
+            body: JSON.stringify({ action: "save-note", booking_id: Number(booking.id), internal_notes: noteInput.value })
+          });
+          saveNoteBtn.textContent = "✓ تم الحفظ";
+          setTimeout(() => { saveNoteBtn.textContent = "حفظ الملاحظة"; }, 2000);
+        } catch (err) {
+          alert(err.message || "تعذر حفظ الملاحظة");
+        } finally {
+          saveNoteBtn.disabled = false;
+        }
+      });
+
+      const histBtn = document.createElement("button");
+      histBtn.type = "button";
+      histBtn.textContent = "📜 سجل الحالة";
+      histBtn.style.cssText = "background:#fff;color:#123c32;border:1px solid #d5ceba;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:bold;cursor:pointer;";
+      histBtn.addEventListener("click", async () => {
+        try {
+          const h = await request(`${BOOKING_MANAGE_API}?action=history&booking_id=${booking.id}`);
+          const rows = h.history || [];
+          alert(rows.length
+            ? rows.map((r) => `• ${r.old_status || "جديد"} ← ${r.new_status} (${r.changed_by_name || r.changed_by_role}) ${r.note ? `- ${r.note}` : ""} [${r.created_at}]`).join("\n")
+            : "لا يوجد سجل تغييرات حتى الآن.");
+        } catch (err) {
+          alert(err.message || "تعذر تحميل السجل");
+        }
+      });
+
+      noteRow.append(noteInput, saveNoteBtn, histBtn);
+      card.appendChild(noteRow);
 
       if (actionsBar.children.length > 0) {
         card.appendChild(actionsBar);
@@ -1523,6 +1679,13 @@ document.addEventListener("DOMContentLoaded", () => {
       price: Number(serviceForm.elements.price.value),
       currency: serviceForm.elements.currency.value
     };
+
+    const svcImgInput = document.getElementById("serviceImageInput");
+    if (svcImgInput && svcImgInput.files && svcImgInput.files[0]) {
+      try {
+        payload.image_url = await compressSmallImage(svcImgInput.files[0], 600);
+      } catch {}
+    }
 
     if (
       !payload.name ||

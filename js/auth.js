@@ -197,8 +197,11 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     },
 
-    async updateProfile(name, phone) {
-      const data = await requestAuth("update-profile", { name, phone });
+    async updateProfile(name, phone, extra = {}) {
+      const payload = typeof name === "object" && name !== null
+        ? name
+        : { name, phone, ...extra };
+      const data = await requestAuth("update-profile", payload);
       if (data.user) {
         localStorage.setItem(USER_KEY, JSON.stringify(data.user));
         window.dispatchEvent(new Event("meead:auth-change"));

@@ -792,16 +792,44 @@ document.addEventListener("DOMContentLoaded", () => {
 
       body.appendChild(servicesPreviewBox);
 
-      // 4. Card Footer: "احجز الآن" (Book Now) Button
+      // 4. Card Footer: "احجز الآن" (Book Now) + Favorite Button
       const footer = document.createElement("div");
       footer.className = "fresha-card-footer";
+      footer.style.display = "flex";
+      footer.style.gap = "8px";
 
       const bookBtn = document.createElement("button");
       bookBtn.type = "button";
       bookBtn.className = "fresha-btn-book";
+      bookBtn.style.flex = "1";
       bookBtn.innerHTML = `<span>احجز الآن</span> <span style="font-size:16px;">←</span>`;
       bookBtn.addEventListener("click", () => openProvider(provider));
       footer.appendChild(bookBtn);
+
+      const favBtn = document.createElement("button");
+      favBtn.type = "button";
+      favBtn.title = "إضافة إلى المفضلة";
+      favBtn.style.cssText = "background:#f7f6f0;border:1px solid #d5ceba;border-radius:10px;padding:0 12px;cursor:pointer;font-size:17px;";
+      favBtn.textContent = "🤍";
+      favBtn.addEventListener("click", async () => {
+        const auth = window.MeeadAuth;
+        if (!auth?.isLoggedIn() || !auth.getToken()) {
+          document.getElementById("loginBtn")?.click();
+          return;
+        }
+        try {
+          const res = await fetch("/.netlify/functions/favorites", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${auth.getToken()}` },
+            body: JSON.stringify({ provider_id: provider.id, action: "toggle" }),
+          });
+          const data = await res.json();
+          if (res.ok) {
+            favBtn.textContent = data.favorited ? "❤️" : "🤍";
+          }
+        } catch {}
+      });
+      footer.appendChild(favBtn);
 
       body.appendChild(footer);
       card.appendChild(body);
