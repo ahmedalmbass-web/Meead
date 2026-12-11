@@ -2,6 +2,8 @@
 
 const { getDb } = require("../lib/db");
 const { verifyToken } = require("../lib/auth");
+const { ensureSchema } = require("../lib/schema-ensure");
+const { createNotification, notifyAdmins, recordBookingHistory } = require("../lib/notify");
 
 const headers = {
   "Content-Type": "application/json; charset=utf-8",
@@ -104,6 +106,7 @@ exports.handler = async (event) => {
 
   try {
     const db = getDb();
+    await ensureSchema(db);
     const userId = Number(token.sub);
 
     if (!Number.isSafeInteger(userId) || userId < 1) {
@@ -113,6 +116,26 @@ exports.handler = async (event) => {
     }
 
     if (event.httpMethod === "GET") {
+      const qParams = event.queryStringParameters || {};
+      if (qParams.action === "history" && qParams.booking_id) {
+        const bookingId = Number(qParams.booking_id);
+        const owned = (
+          await db.execute({
+            sql: "SELECT id FROM bookings WHERE id = ? AND customer_user_id = ? LIMIT 1",
+            args: [bookingId, userId],
+          })
+        ).rows[0];
+        if (!owned) return response(403, { message: "لا تملك صلاحية عرض هذا الحجز" });
+        const hist = await db.execute({
+          sql: `SELECT h.old_status, h.new_status, h.changed_by_role, h.note, h.created_at
+                FROM booking_status_history h
+                WHERE h.booking_id = ?
+                ORDER BY h.id DESC`,
+          args: [bookingId],
+        });
+        return response(200, { history: hist.rows });
+      }
+
       const result = await db.execute({
         sql: `
           SELECT
@@ -124,13 +147,21 @@ exports.handler = async (event) => {
             b.end_time,
             b.status,
             b.customer_notes,
+            b.rejection_reason,
+            b.created_at,
             p.business_name,
+            p.category AS provider_category,
+            p.image_url AS provider_image_url,
             p.phone AS provider_phone,
             p.city AS provider_city,
             p.address AS provider_address,
             s.name AS service_name,
             s.price,
             s.currency,
+            r.id AS review_id,
+            r.rating AS review_rating,
+            r.comment AS review_comment,
+            rr.reply_text AS review_reply,
             CASE
               WHEN r.id IS NOT NULL THEN 1
               ELSE 0
@@ -141,9 +172,10 @@ exports.handler = async (event) => {
           LEFT JOIN reviews r
             ON r.booking_id = b.id
            AND r.customer_user_id = b.customer_user_id
+          LEFT JOIN review_replies rr ON rr.review_id = r.id
           WHERE b.customer_user_id = ?
           ORDER BY b.appointment_date DESC, b.start_time DESC
-          LIMIT 100
+          LIMIT 150
         `,
         args: [userId],
       });
@@ -173,7 +205,9 @@ exports.handler = async (event) => {
       }
 
       const existing = await db.execute({
-        sql: `SELECT id, status, appointment_date, start_time FROM bookings WHERE id = ? AND customer_user_id = ? LIMIT 1`,
+        sql: `SELECT b.id, b.status, b.appointment_date, b.start_time, p.owner_user_id, p.business_name
+              FROM bookings b LEFT JOIN providers p ON p.id = b.provider_id
+              WHERE b.id = ? AND b.customer_user_id = ? LIMIT 1`,
         args: [bookingId, userId],
       });
 
@@ -187,9 +221,38 @@ exports.handler = async (event) => {
       }
 
       await db.execute({
-        sql: `UPDATE bookings SET status = 'cancelled' WHERE id = ? AND customer_user_id = ?`,
+        sql: `UPDATE bookings SET status = 'cancelled', updated_at = CURRENT_TIMESTAMP WHERE id = ? AND customer_user_id = ?`,
         args: [bookingId, userId],
       });
+
+      await Promise.all([
+        recordBookingHistory(db, {
+          bookingId,
+          oldStatus: booking.status,
+          newStatus: "cancelled",
+          changedByUserId: userId,
+          changedByRole: "customer",
+          note: "إلغاء من قِبل العميل",
+        }),
+        booking.owner_user_id
+          ? createNotification(db, {
+              userId: Number(booking.owner_user_id),
+              role: "provider",
+              type: "booking_cancelled",
+              title: `تم إلغاء الحجز #${bookingId}`,
+              message: `قام العميل بإلغاء موعده في "${booking.business_name}" بتاريخ ${booking.appointment_date} الساعة ${booking.start_time}.`,
+              link: "provider-dashboard.html",
+              relatedId: bookingId,
+            })
+          : Promise.resolve(),
+        notifyAdmins(db, {
+          type: "booking_cancelled",
+          title: `إلغاء حجز #${bookingId}`,
+          message: `ألغى العميل الحجز #${bookingId} لدى "${booking.business_name}".`,
+          link: "admin.html",
+          relatedId: bookingId,
+        }),
+      ]);
 
       return response(200, {
         message: "تم إلغاء الموعد بنجاح",
@@ -299,6 +362,31 @@ exports.handler = async (event) => {
       });
     }
 
+    const dayOffCheck = await tx.execute({
+      sql: `SELECT id FROM business_days_off
+            WHERE provider_id = ? AND off_date = ?
+              AND (is_full_day = 1 OR (start_time < ? AND end_time > ?))
+            LIMIT 1`,
+      args: [providerId, date, endTime, startTime],
+    });
+    if (dayOffCheck.rows.length) {
+      await tx.rollback();
+      tx = null;
+      return response(409, { message: "النشاط مغلق أو في إجازة خلال هذا الوقت" });
+    }
+
+    const breakCheck = await tx.execute({
+      sql: `SELECT id FROM business_breaks
+            WHERE provider_id = ? AND weekday = ? AND start_time < ? AND end_time > ?
+            LIMIT 1`,
+      args: [providerId, weekday, endTime, startTime],
+    });
+    if (breakCheck.rows.length) {
+      await tx.rollback();
+      tx = null;
+      return response(409, { message: "هذا الوقت يقع ضمن فترة استراحة النشاط" });
+    }
+
     const conflict = await tx.execute({
       sql: `
         SELECT id
@@ -389,10 +477,49 @@ exports.handler = async (event) => {
     await tx.commit();
     tx = null;
 
+    const newBookingId = Number(inserted.lastInsertRowid);
+    const provInfo = (
+      await db.execute({
+        sql: `SELECT p.owner_user_id, p.business_name, s.name AS service_name
+              FROM providers p, services s
+              WHERE p.id = ? AND s.id = ? LIMIT 1`,
+        args: [providerId, serviceId],
+      })
+    ).rows[0];
+
+    await Promise.all([
+      recordBookingHistory(db, {
+        bookingId: newBookingId,
+        oldStatus: null,
+        newStatus: "pending",
+        changedByUserId: userId,
+        changedByRole: "customer",
+        note: "إنشاء طلب حجز جديد",
+      }),
+      provInfo?.owner_user_id
+        ? createNotification(db, {
+            userId: Number(provInfo.owner_user_id),
+            role: "provider",
+            type: "new_booking",
+            title: `طلب حجز جديد #${newBookingId}`,
+            message: `لديك حجز جديد (${provInfo.service_name}) في "${provInfo.business_name}" بتاريخ ${date} الساعة ${startTime}.`,
+            link: "provider-dashboard.html",
+            relatedId: newBookingId,
+          })
+        : Promise.resolve(),
+      notifyAdmins(db, {
+        type: "new_booking",
+        title: `حجز جديد #${newBookingId}`,
+        message: `تم إنشاء حجز جديد لدى "${provInfo?.business_name || providerId}" بتاريخ ${date} الساعة ${startTime}.`,
+        link: "admin.html",
+        relatedId: newBookingId,
+      }),
+    ]);
+
     return response(201, {
       message: "تم إرسال طلب الحجز بنجاح",
       booking: {
-        id: Number(inserted.lastInsertRowid),
+        id: newBookingId,
         provider_id: providerId,
         service_id: serviceId,
         appointment_date: date,

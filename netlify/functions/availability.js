@@ -3,6 +3,7 @@
 
 const { getDb } = require("../lib/db");
 const { verifyToken } = require("../lib/auth");
+const { ensureSchema } = require("../lib/schema-ensure");
 
 const headers = {
   "Content-Type": "application/json; charset=utf-8",
@@ -251,6 +252,7 @@ exports.handler = async (event) => {
 
   try {
     const db = getDb();
+    await ensureSchema(db);
     const userId = Number(token.sub);
 
     if (!Number.isSafeInteger(userId) || userId < 1) {
@@ -320,24 +322,91 @@ exports.handler = async (event) => {
     }
 
     if (event.httpMethod === "GET") {
-      const result = await db.execute({
-        sql: `
-          SELECT id, provider_id, weekday,
-                 start_time, end_time, is_active
-          FROM availability
-          WHERE provider_id = ?
-          ORDER BY weekday, start_time
-        `,
-        args: [providerId],
-      });
+      const [result, breaksRes, daysOffRes] = await Promise.all([
+        db.execute({
+          sql: `
+            SELECT id, provider_id, weekday, start_time, end_time, is_active
+            FROM availability
+            WHERE provider_id = ?
+            ORDER BY weekday, start_time
+          `,
+          args: [providerId],
+        }),
+        db.execute({
+          sql: `SELECT id, weekday, start_time, end_time FROM business_breaks WHERE provider_id = ? ORDER BY weekday, start_time`,
+          args: [providerId],
+        }),
+        db.execute({
+          sql: `SELECT id, off_date, reason, start_time, end_time, is_full_day FROM business_days_off WHERE provider_id = ? ORDER BY off_date DESC`,
+          args: [providerId],
+        }),
+      ]);
 
       return response(200, {
         availability: result.rows,
+        breaks: breaksRes.rows,
+        days_off: daysOffRes.rows,
       });
     }
 
     let changes = [];
     let action = body.action || "";
+
+    if (action === "save_breaks") {
+      const breaks = Array.isArray(body.breaks) ? body.breaks : [];
+      const txBreak = await db.transaction("write");
+      try {
+        await txBreak.execute({ sql: "DELETE FROM business_breaks WHERE provider_id = ?", args: [providerId] });
+        for (const b of breaks) {
+          const wd = Number(b.weekday);
+          if (!Number.isInteger(wd) || wd < 0 || wd > 6 || !validTime(b.start_time) || !validTime(b.end_time) || b.start_time >= b.end_time) {
+            await txBreak.rollback();
+            return response(400, { message: "تحقق من أوقات الاستراحة المدخلة" });
+          }
+          await txBreak.execute({
+            sql: "INSERT INTO business_breaks (provider_id, weekday, start_time, end_time) VALUES (?, ?, ?, ?)",
+            args: [providerId, wd, b.start_time, b.end_time],
+          });
+        }
+        await txBreak.commit();
+      } catch (err) {
+        await txBreak.rollback().catch(() => {});
+        throw err;
+      }
+      return response(200, { message: "تم حفظ أوقات الاستراحة بنجاح" });
+    }
+
+    if (action === "add_day_off") {
+      const offDate = String(body.off_date || "").trim();
+      const reason = String(body.reason || "").trim().slice(0, 200);
+      const isFullDay = body.is_full_day === false || Number(body.is_full_day) === 0 ? 0 : 1;
+      const startTime = !isFullDay ? String(body.start_time || "") : null;
+      const endTime = !isFullDay ? String(body.end_time || "") : null;
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(offDate)) {
+        return response(400, { message: "تاريخ الإجازة غير صالح" });
+      }
+      if (!isFullDay && (!validTime(startTime) || !validTime(endTime) || startTime >= endTime)) {
+        return response(400, { message: "أوقات الاستثناء غير صالحة" });
+      }
+      await db.execute({
+        sql: "INSERT INTO business_days_off (provider_id, off_date, reason, start_time, end_time, is_full_day) VALUES (?, ?, ?, ?, ?, ?)",
+        args: [providerId, offDate, reason || null, startTime, endTime, isFullDay],
+      });
+      return response(201, { message: "تمت إضافة الإجازة / الاستثناء بنجاح" });
+    }
+
+    if (action === "remove_day_off") {
+      const dayOffId = Number(body.id);
+      if (!Number.isSafeInteger(dayOffId) || dayOffId < 1) {
+        return response(400, { message: "معرّف الإجازة غير صالح" });
+      }
+      await db.execute({
+        sql: "DELETE FROM business_days_off WHERE id = ? AND provider_id = ?",
+        args: [dayOffId, providerId],
+      });
+      return response(200, { message: "تم حذف الإجازة بنجاح" });
+    }
 
     if (action === "replace_week") {
       const days = validateWeek(body.days);

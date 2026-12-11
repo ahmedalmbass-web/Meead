@@ -4,6 +4,7 @@
 
 const { getDb } = require("../lib/db");
 const { verifyToken } = require("../lib/auth");
+const { ensureSchema } = require("../lib/schema-ensure");
 
 const headers = {
   "Content-Type": "application/json; charset=utf-8",
@@ -46,6 +47,7 @@ function validServiceData(body) {
   const duration = Number(body.duration_minutes);
   const price = Number(body.price);
   const currency = String(body.currency || "YER").toUpperCase();
+  const imageUrl = body.image_url !== undefined ? String(body.image_url || "").trim() : undefined;
 
   if (
     name.length < 2 ||
@@ -57,10 +59,11 @@ function validServiceData(body) {
     !Number.isFinite(price) ||
     price < 0 ||
     price > 1000000000 ||
-    !["YER", "SAR", "USD"].includes(currency)
+    !["YER", "SAR", "USD"].includes(currency) ||
+    (imageUrl && imageUrl.length > 450000)
   ) {
     return {
-      error: "تحقق من اسم الخدمة ووصفها ومدتها وسعرها وعملتها.",
+      error: "تحقق من اسم الخدمة ووصفها ومدتها وسعرها وعملتها وحجم الصورة.",
     };
   }
 
@@ -70,6 +73,7 @@ function validServiceData(body) {
     duration,
     price,
     currency,
+    image_url: imageUrl,
   };
 }
 
@@ -102,6 +106,7 @@ function formatService(row) {
     duration_minutes: Number(row.duration_minutes),
     price: Number(row.price),
     currency: row.currency,
+    image_url: row.image_url || "",
     is_active: Number(row.is_active),
   };
 }
@@ -121,6 +126,7 @@ exports.handler = async (event) => {
 
   try {
     const db = getDb();
+    await ensureSchema(db);
     const params = event.queryStringParameters || {};
 
     // GET: عرض الخدمات
@@ -245,6 +251,49 @@ exports.handler = async (event) => {
       return response(403, {
         message: "لا تملك صلاحية إدارة هذا النشاط",
       });
+    }
+
+    // حذف خدمة
+    if (action === "delete") {
+      const serviceId = Number(body.service_id);
+      if (!Number.isSafeInteger(serviceId) || serviceId < 1) {
+        await tx.rollback();
+        tx = null;
+        return response(400, { message: "معرّف الخدمة غير صالح" });
+      }
+
+      const activeBookings = await tx.execute({
+        sql: `SELECT id FROM bookings WHERE service_id = ? AND appointment_date >= ? AND status IN ('pending', 'confirmed') LIMIT 1`,
+        args: [serviceId, getYemenDate()],
+      });
+      if (activeBookings.rows.length) {
+        await tx.rollback();
+        tx = null;
+        return response(409, { message: "لا يمكن حذف الخدمة؛ توجد حجوزات مستقبلية معلّقة أو مؤكدة." });
+      }
+
+      const anyBookings = await tx.execute({
+        sql: `SELECT id FROM bookings WHERE service_id = ? LIMIT 1`,
+        args: [serviceId],
+      });
+      if (anyBookings.rows.length) {
+        // إذا كان لها سجل حجوزات سابقة، نُعطلها بدلاً من الحذف للحفاظ على سلامة السجل التاريخي
+        await tx.execute({
+          sql: `UPDATE services SET is_active = 0 WHERE id = ? AND provider_id = ?`,
+          args: [serviceId, providerId],
+        });
+        await tx.commit();
+        tx = null;
+        return response(200, { message: "تم أرشفة وتعطيل الخدمة لوجود حجوزات سابقة مرتبطة بها" });
+      }
+
+      await tx.execute({
+        sql: `DELETE FROM services WHERE id = ? AND provider_id = ?`,
+        args: [serviceId, providerId],
+      });
+      await tx.commit();
+      tx = null;
+      return response(200, { message: "تم حذف الخدمة بنجاح" });
     }
 
     // تغيير حالة الخدمة
@@ -399,7 +448,8 @@ exports.handler = async (event) => {
                     description = ?,
                     duration_minutes = ?,
                     price = ?,
-                    currency = ?
+                    currency = ?,
+                    image_url = COALESCE(?, image_url)
                 WHERE id = ? AND provider_id = ?`,
           args: [
             serviceData.name,
@@ -407,6 +457,7 @@ exports.handler = async (event) => {
             serviceData.duration,
             serviceData.price,
             serviceData.currency,
+            serviceData.image_url !== undefined ? (serviceData.image_url || null) : null,
             serviceId,
             providerId,
           ],
@@ -433,8 +484,8 @@ exports.handler = async (event) => {
       const result = await tx.execute({
         sql: `INSERT INTO services
               (provider_id, name, description,
-               duration_minutes, price, currency)
-              VALUES (?, ?, ?, ?, ?, ?)`,
+               duration_minutes, price, currency, image_url)
+              VALUES (?, ?, ?, ?, ?, ?, ?)`,
         args: [
           providerId,
           serviceData.name,
@@ -442,6 +493,7 @@ exports.handler = async (event) => {
           serviceData.duration,
           serviceData.price,
           serviceData.currency,
+          serviceData.image_url || null,
         ],
       });
 

@@ -1,6 +1,7 @@
 "use strict";
 
 const { getDb } = require("../lib/db");
+const { ensureSchema } = require("../lib/schema-ensure");
 
 const headers = {
   "Content-Type": "application/json; charset=utf-8",
@@ -109,6 +110,7 @@ exports.handler = async (event) => {
 
   try {
     const db = getDb();
+    await ensureSchema(db);
 
     const serviceResult = await db.execute({
       sql: `
@@ -168,23 +170,44 @@ exports.handler = async (event) => {
       });
     }
 
-    const bookingsResult = await db.execute({
-      sql: `
-        SELECT start_time, end_time
-        FROM bookings
-        WHERE provider_id = ?
-          AND appointment_date = ?
-          AND status IN ('pending', 'confirmed')
-      `,
-      args: [providerId, date],
-    });
+    const [bookingsResult, breaksRes, daysOffRes] = await Promise.all([
+      db.execute({
+        sql: `
+          SELECT start_time, end_time
+          FROM bookings
+          WHERE provider_id = ?
+            AND appointment_date = ?
+            AND status IN ('pending', 'confirmed')
+        `,
+        args: [providerId, date],
+      }),
+      db.execute({
+        sql: `SELECT start_time, end_time FROM business_breaks WHERE provider_id = ? AND weekday = ?`,
+        args: [providerId, weekday],
+      }),
+      db.execute({
+        sql: `SELECT start_time, end_time, is_full_day, reason FROM business_days_off WHERE provider_id = ? AND off_date = ?`,
+        args: [providerId, date],
+      }),
+    ]);
 
-    const busy = bookingsResult.rows
-      .map((row) => ({
-        start: toMinutes(row.start_time),
-        end: toMinutes(row.end_time),
-      }))
-      .filter((item) => item.start !== null && item.end !== null);
+    if (daysOffRes.rows.some((d) => Number(d.is_full_day) === 1)) {
+      const reason = daysOffRes.rows.find((d) => Number(d.is_full_day) === 1)?.reason;
+      return response(200, {
+        ...base,
+        closed: true,
+        slots: [],
+        message: reason ? `إجازة: ${reason}` : "هذا اليوم مغلق (إجازة)",
+      });
+    }
+
+    const busy = [
+      ...bookingsResult.rows.map((row) => ({ start: toMinutes(row.start_time), end: toMinutes(row.end_time) })),
+      ...breaksRes.rows.map((row) => ({ start: toMinutes(row.start_time), end: toMinutes(row.end_time) })),
+      ...daysOffRes.rows
+        .filter((d) => Number(d.is_full_day) === 0 && d.start_time && d.end_time)
+        .map((d) => ({ start: toMinutes(d.start_time), end: toMinutes(d.end_time) })),
+    ].filter((item) => item.start !== null && item.end !== null);
 
     const nowMinutes = date === today ? toMinutes(getYemenTime()) : -1;
 

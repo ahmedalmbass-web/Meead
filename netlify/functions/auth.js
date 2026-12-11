@@ -14,6 +14,8 @@ const {
 const { SocialError, verifyIdToken } = require("../lib/social");
 const { sendVerificationEmail, sendPasswordResetEmail } = require("../lib/email");
 const { clientKey, rateLimit, clearLimit } = require("../lib/rate-limit");
+const { ensureSchema } = require("../lib/schema-ensure");
+const { logAdminAction } = require("../lib/notify");
 
 const headers = {
   "Content-Type": "application/json; charset=utf-8",
@@ -93,6 +95,8 @@ function publicUser(row) {
     email: row.email,
     phone: row.phone,
     role: row.role,
+    avatar_url: row.avatar_url || null,
+    is_active: row.is_active !== undefined ? Number(row.is_active) : 1,
   };
 }
 
@@ -242,6 +246,7 @@ exports.handler = async (event) => {
 
   try {
     const db = getDb();
+    await ensureSchema(db);
     const ip = clientKey(event);
 
     // ───────── إنشاء حساب ─────────
@@ -495,7 +500,7 @@ exports.handler = async (event) => {
 
       const result = await db.execute({
         sql: `SELECT id, name, email, password_hash, phone, role,
-                     email_verified_at
+                     email_verified_at, is_active, avatar_url
               FROM users WHERE email = ? LIMIT 1`,
         args: [email],
       });
@@ -511,6 +516,12 @@ exports.handler = async (event) => {
 
       await clearLimit(db, `login:email:${email}`);
 
+      if (Number(row.is_active) === 0) {
+        return response(403, {
+          message: "تم تعطيل هذا الحساب من قِبل الإدارة، تواصل مع الدعم الفني",
+        });
+      }
+
       if (!row.email_verified_at) {
         return response(403, {
           code: "EMAIL_NOT_VERIFIED",
@@ -520,6 +531,17 @@ exports.handler = async (event) => {
       }
 
       const user = publicUser(row);
+
+      if (user.role === "admin") {
+        await logAdminAction(db, {
+          adminUserId: user.id,
+          adminName: user.name,
+          actionType: "admin_login",
+          targetType: "user",
+          targetId: user.id,
+          details: `تسجيل دخول المسؤول (${user.email})`,
+        });
+      }
 
       return response(200, {
         message: "تم تسجيل الدخول بنجاح",
@@ -752,7 +774,7 @@ exports.handler = async (event) => {
       }
 
       const result = await db.execute({
-        sql: `SELECT id, name, email, phone, role, email_verified_at
+        sql: `SELECT id, name, email, phone, role, email_verified_at, is_active, avatar_url
               FROM users WHERE id = ? LIMIT 1`,
         args: [Number(payload.sub)],
       });
@@ -761,6 +783,10 @@ exports.handler = async (event) => {
 
       if (!row) {
         return response(401, { message: "الحساب غير موجود" });
+      }
+
+      if (Number(row.is_active) === 0) {
+        return response(403, { message: "تم تعطيل هذا الحساب من قِبل الإدارة" });
       }
 
       if (!row.email_verified_at) {
@@ -914,6 +940,8 @@ exports.handler = async (event) => {
 
       const name = String(parsed.body.name || "").trim();
       const phone = String(parsed.body.phone || "").trim();
+      const email = parsed.body.email !== undefined ? String(parsed.body.email || "").trim().toLowerCase() : null;
+      const avatarUrl = parsed.body.avatar_url !== undefined ? String(parsed.body.avatar_url || "").trim() : undefined;
 
       if (name.length < 2 || name.length > 100) {
         return response(400, { message: "الاسم يجب أن يكون بين حرفين و100 حرف" });
@@ -925,16 +953,46 @@ exports.handler = async (event) => {
         });
       }
 
+      if (email !== null && (!isValidEmail(email) || isDisposableEmail(email))) {
+        return response(400, { message: "البريد الإلكتروني غير صالح" });
+      }
+
+      if (avatarUrl !== undefined && avatarUrl.length > 350000) {
+        return response(400, { message: "حجم الصورة الشخصية كبير جدًا" });
+      }
+
       const userId = Number(payload.sub);
 
+      if (email !== null) {
+        const dup = await db.execute({
+          sql: "SELECT id FROM users WHERE email = ? AND id != ? LIMIT 1",
+          args: [email, userId],
+        });
+        if (dup.rows.length) {
+          return response(409, { message: "البريد الإلكتروني مستخدم لحساب آخر" });
+        }
+      }
+
+      const updates = ["name = ?", "phone = ?"];
+      const args = [name, phone];
+      if (email !== null) {
+        updates.push("email = ?");
+        args.push(email);
+      }
+      if (avatarUrl !== undefined) {
+        updates.push("avatar_url = ?");
+        args.push(avatarUrl || null);
+      }
+      args.push(userId);
+
       await db.execute({
-        sql: "UPDATE users SET name = ?, phone = ? WHERE id = ?",
-        args: [name, phone, userId],
+        sql: `UPDATE users SET ${updates.join(", ")} WHERE id = ?`,
+        args,
       });
 
       const updated = (
         await db.execute({
-          sql: "SELECT id, name, email, phone, role FROM users WHERE id = ? LIMIT 1",
+          sql: "SELECT id, name, email, phone, role, avatar_url, is_active FROM users WHERE id = ? LIMIT 1",
           args: [userId],
         })
       ).rows[0];

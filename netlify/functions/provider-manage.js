@@ -1,5 +1,6 @@
 const { getDb } = require("../lib/db");
 const { verifyToken } = require("../lib/auth");
+const { ensureSchema } = require("../lib/schema-ensure");
 
 const headers = {
   "Content-Type": "application/json; charset=utf-8",
@@ -31,9 +32,15 @@ function validateProviderData(body) {
     business_name: String(body.business_name || "").trim(),
     category: String(body.category || "").trim(),
     city: String(body.city || "").trim(),
+    district: String(body.district || "").trim(),
     address: String(body.address || "").trim(),
     description: String(body.description || "").trim(),
     phone: String(body.phone || "").trim(),
+    email: String(body.email || "").trim().toLowerCase(),
+    latitude: body.latitude !== undefined && body.latitude !== "" ? Number(body.latitude) : null,
+    longitude: body.longitude !== undefined && body.longitude !== "" ? Number(body.longitude) : null,
+    social_links: body.social_links ? (typeof body.social_links === "string" ? body.social_links : JSON.stringify(body.social_links)) : null,
+    logo_url: body.logo_url !== undefined ? String(body.logo_url || "").trim() : undefined,
   };
 
   if (
@@ -43,9 +50,12 @@ function validateProviderData(body) {
     data.category.length > 100 ||
     data.city.length < 2 ||
     data.city.length > 100 ||
+    data.district.length > 100 ||
     data.address.length > 250 ||
     data.description.length > 2000 ||
-    !/^7[0-9]{8}$/.test(data.phone)
+    !/^7[0-9]{8}$/.test(data.phone) ||
+    (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) ||
+    (data.logo_url && data.logo_url.length > 450000)
   ) {
     return {
       valid: false,
@@ -80,9 +90,7 @@ exports.handler = async (event) => {
     }
 
     const db = getDb();
-
-    // التأكد من وجود عمود payment_info تلقائياً
-    await db.execute("ALTER TABLE providers ADD COLUMN payment_info TEXT;").catch(() => {});
+    await ensureSchema(db);
 
     const account = await db.execute({
       sql: "SELECT id, role FROM users WHERE id = ? LIMIT 1",
@@ -99,8 +107,9 @@ exports.handler = async (event) => {
 
     if (event.httpMethod === "GET") {
       const result = await db.execute({
-        sql: `SELECT id, business_name, category, city, address,
-                     description, phone, image_url, is_published, payment_info
+        sql: `SELECT id, business_name, category, city, district, address,
+                     description, phone, email, latitude, longitude, social_links,
+                     logo_url, image_url, is_published, payment_info
               FROM providers
               WHERE owner_user_id = ?
               ORDER BY id DESC`,
@@ -178,17 +187,29 @@ exports.handler = async (event) => {
                 SET business_name = ?,
                     category = ?,
                     city = ?,
+                    district = ?,
                     address = ?,
                     description = ?,
-                    phone = ?
+                    phone = ?,
+                    email = ?,
+                    latitude = ?,
+                    longitude = ?,
+                    social_links = ?,
+                    logo_url = COALESCE(?, logo_url)
                 WHERE id = ? AND owner_user_id = ?`,
           args: [
             data.business_name,
             data.category,
             data.city,
+            data.district || null,
             data.address || null,
             data.description || null,
             data.phone,
+            data.email || null,
+            Number.isFinite(data.latitude) ? data.latitude : null,
+            Number.isFinite(data.longitude) ? data.longitude : null,
+            data.social_links || null,
+            data.logo_url !== undefined ? (data.logo_url || null) : null,
             providerId,
             Number(user.id),
           ],
@@ -268,17 +289,23 @@ exports.handler = async (event) => {
 
     const result = await db.execute({
       sql: `INSERT INTO providers
-            (owner_user_id, business_name, category, city,
-             address, description, phone, is_published)
-            VALUES (?, ?, ?, ?, ?, ?, ?, 0)`,
+            (owner_user_id, business_name, category, city, district,
+             address, description, phone, email, latitude, longitude, social_links, logo_url, is_published)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
       args: [
         Number(user.id),
         data.business_name,
         data.category,
         data.city,
+        data.district || null,
         data.address || null,
         data.description || null,
         data.phone,
+        data.email || null,
+        Number.isFinite(data.latitude) ? data.latitude : null,
+        Number.isFinite(data.longitude) ? data.longitude : null,
+        data.social_links || null,
+        data.logo_url || null,
       ],
     });
 
