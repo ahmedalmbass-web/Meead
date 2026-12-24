@@ -849,9 +849,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const requestId = ++searchRequestId;
 
     results.style.display = "block";
-    results.replaceChildren(
-      element("p", "جارٍ البحث عن الأنشطة والخدمات...", "padding:24px;color:#123c32;font-weight:700;")
-    );
+    const skeletonGrid = document.createElement("div");
+    skeletonGrid.className = "fresha-provider-grid";
+    for (let i = 0; i < 3; i++) {
+      const sk = document.createElement("div");
+      sk.className = "ds-skeleton-card";
+      sk.innerHTML = `
+        <div class="ds-skeleton" style="height:140px;width:100%;"></div>
+        <div class="ds-skeleton ds-skeleton-line medium"></div>
+        <div class="ds-skeleton ds-skeleton-line short"></div>
+        <div class="ds-skeleton ds-skeleton-line"></div>
+      `;
+      skeletonGrid.appendChild(sk);
+    }
+    results.replaceChildren(skeletonGrid);
 
     try {
       const categoryFilters = {

@@ -70,8 +70,8 @@ document.addEventListener("DOMContentLoaded", () => {
             datasets: [{
               label: "الحجوزات اليومية",
               data: s.daily_chart.map((d) => d.count),
-              borderColor: "#123c32",
-              backgroundColor: "rgba(18, 60, 50, 0.12)",
+              borderColor: "#183C32",
+              backgroundColor: "rgba(24, 60, 50, 0.10)",
               fill: true,
               tension: 0.3,
             }],

@@ -172,19 +172,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Charts
       const ch = s.charts || {};
-      drawChart("chartDailyBookings", "line", (ch.dailyBookings || []).map((i) => i.label), (ch.dailyBookings || []).map((i) => i.count), "حجوزات يومية", "#173F35");
-      drawChart("chartWeeklyBookings", "bar", (ch.weeklyBookings || []).map((i) => i.label), (ch.weeklyBookings || []).map((i) => i.count), "حجوزات أسبوعية", "#d8bd7c");
-      drawChart("chartMonthlyBookings", "bar", (ch.monthlyBookings || []).map((i) => i.label), (ch.monthlyBookings || []).map((i) => i.count), "حجوزات شهرية", "#173F35");
-      drawChart("chartCustomersGrowth", "line", (ch.customersGrowth || []).map((i) => i.label), (ch.customersGrowth || []).map((i) => i.count), "عملاء جدد", "#28613f");
-      drawChart("chartProvidersGrowth", "line", (ch.providersGrowth || []).map((i) => i.label), (ch.providersGrowth || []).map((i) => i.count), "أصحاب أنشطة جدد", "#b48d3a");
+      drawChart("chartDailyBookings", "line", (ch.dailyBookings || []).map((i) => i.label), (ch.dailyBookings || []).map((i) => i.count), "حجوزات يومية", "#183C32");
+      drawChart("chartWeeklyBookings", "bar", (ch.weeklyBookings || []).map((i) => i.label), (ch.weeklyBookings || []).map((i) => i.count), "حجوزات أسبوعية", "#C5A875");
+      drawChart("chartMonthlyBookings", "bar", (ch.monthlyBookings || []).map((i) => i.label), (ch.monthlyBookings || []).map((i) => i.count), "حجوزات شهرية", "#183C32");
+      drawChart("chartCustomersGrowth", "line", (ch.customersGrowth || []).map((i) => i.label), (ch.customersGrowth || []).map((i) => i.count), "عملاء جدد", "#1D6A4E");
+      drawChart("chartProvidersGrowth", "line", (ch.providersGrowth || []).map((i) => i.label), (ch.providersGrowth || []).map((i) => i.count), "أصحاب أنشطة جدد", "#C5A875");
       drawChart(
         "chartBookingsStatus",
         "doughnut",
         ["قيد الانتظار", "مؤكد", "مكتمل", "ملغي", "مرفوض"],
         [s.bookings.pending, s.bookings.confirmed, s.bookings.completed, s.bookings.cancelled, s.bookings.rejected],
         "الحجوزات",
-        "#173F35",
-        ["#d8bd7c", "#28613f", "#173F35", "#a32626", "#75817b"]
+        "#183C32",
+        ["#C5A875", "#1D6A4E", "#183C32", "#A33A34", "#85857D"]
       );
 
       // Reports lists

@@ -24,42 +24,45 @@
     style.textContent = `
       .meead-notif-wrap { position: relative; display: inline-flex; align-items: center; }
       .meead-notif-btn {
-        position: relative; background: #ffffff1a; color: #fff; border: 1px solid #ffffff35;
-        border-radius: 10px; padding: 7px 12px; cursor: pointer; font-family: inherit;
-        font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
-        transition: background .2s ease;
+        position: relative; background: var(--color-surface, #fff); color: var(--color-primary, #183C32);
+        border: 1px solid var(--color-border, #E9E5DC);
+        border-radius: 8px; padding: 7px 12px; cursor: pointer; font-family: inherit;
+        font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+        transition: background-color .2s ease, border-color .2s ease;
       }
-      .meead-notif-btn:hover { background: #ffffff2e; }
+      .meead-notif-btn:hover { background: var(--color-background, #F7F6F2); border-color: var(--color-accent, #C5A875); }
       .meead-notif-badge {
-        background: #d8bd7c; color: #123c32; font-size: 11px; font-weight: 800;
+        background: var(--color-accent, #C5A875); color: var(--color-primary-dark, #102B24); font-size: 11px; font-weight: 700;
         border-radius: 999px; padding: 1px 6px; min-width: 18px; text-align: center;
       }
       .meead-notif-badge[hidden] { display: none; }
       .meead-notif-dropdown {
         position: absolute; top: calc(100% + 8px); left: 0; width: min(360px, 92vw);
-        background: #fff; color: #1b2b26; border: 1px solid #e4e2d8; border-radius: 14px;
-        box-shadow: 0 12px 32px rgba(18, 60, 50, 0.18); z-index: 2500; overflow: hidden;
+        background: var(--color-surface, #fff); color: var(--color-text, #292C29);
+        border: 1px solid var(--color-border, #E9E5DC); border-radius: 14px;
+        box-shadow: 0 12px 32px rgba(24, 60, 50, 0.12); z-index: 2500; overflow: hidden;
         text-align: right; direction: rtl;
+        animation: dsToastIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
       }
       .meead-notif-header {
         display: flex; align-items: center; justify-content: space-between; padding: 12px 14px;
-        background: #123c32; color: #fff; font-weight: 700; font-size: 14px;
+        background: var(--color-primary, #183C32); color: #fff; font-weight: 600; font-size: 14px;
       }
       .meead-notif-mark-all {
-        background: transparent; border: 1px solid #d8bd7c80; color: #d8bd7c; border-radius: 8px;
-        padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit;
+        background: transparent; border: 1px solid rgba(197, 168, 117, 0.5); color: var(--color-accent, #C5A875); border-radius: 8px;
+        padding: 4px 9px; font-size: 11px; font-weight: 600; cursor: pointer; font-family: inherit;
       }
       .meead-notif-list { max-height: 360px; overflow-y: auto; }
       .meead-notif-item {
-        padding: 12px 14px; border-bottom: 1px solid #f0eee4; cursor: pointer;
-        transition: background .15s; display: block; text-decoration: none; color: inherit;
+        padding: 12px 14px; border-bottom: 1px solid var(--color-border, #E9E5DC); cursor: pointer;
+        transition: background-color .15s; display: block; text-decoration: none; color: inherit;
       }
-      .meead-notif-item:hover { background: #f7f6f0; }
-      .meead-notif-item.unread { background: #fcfbf5; border-right: 4px solid #d8bd7c; }
-      .meead-notif-title { font-weight: 800; font-size: 13px; color: #123c32; margin-bottom: 3px; }
-      .meead-notif-msg { font-size: 12px; color: #52615b; line-height: 1.5; }
-      .meead-notif-time { font-size: 11px; color: #8c9691; margin-top: 4px; }
-      .meead-notif-empty { padding: 24px 14px; text-align: center; color: #75817b; font-size: 13px; }
+      .meead-notif-item:hover { background: var(--color-background, #F7F6F2); }
+      .meead-notif-item.unread { background: #FCFBF7; border-right: 4px solid var(--color-accent, #C5A875); }
+      .meead-notif-title { font-weight: 700; font-size: 13px; color: var(--color-primary, #183C32); margin-bottom: 3px; }
+      .meead-notif-msg { font-size: 12px; color: var(--color-muted, #85857D); line-height: 1.5; }
+      .meead-notif-time { font-size: 11px; color: var(--color-muted, #85857D); margin-top: 4px; }
+      .meead-notif-empty { padding: 24px 14px; text-align: center; color: var(--color-muted, #85857D); font-size: 13px; }
     `;
     document.head.appendChild(style);
   }
@@ -257,10 +260,32 @@
     });
   }
 
+  function showToast(title, message) {
+    let container = document.getElementById("dsToastContainer");
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "dsToastContainer";
+      container.className = "ds-toast-container";
+      document.body.appendChild(container);
+    }
+    const toast = document.createElement("div");
+    toast.className = "ds-toast";
+    toast.innerHTML = `<div class="ds-toast-title"></div><div></div>`;
+    toast.querySelector(".ds-toast-title").textContent = title || "إشعار";
+    toast.lastElementChild.textContent = message || "";
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = "0";
+      toast.style.transition = "opacity 200ms ease";
+      setTimeout(() => toast.remove(), 220);
+    }, 4000);
+  }
+
   window.MeeadNotifications = {
     refresh: fetchNotifications,
     markRead,
     markAllRead,
+    toast: showToast,
     getNotifications: () => notifications,
     getUnreadCount: () => unreadCount,
   };
