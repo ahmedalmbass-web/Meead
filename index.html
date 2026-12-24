@@ -2,31 +2,40 @@
 <head>  
   <meta charset="UTF-8">  
   <meta name="viewport" content="width=device-width, initial-scale=1.0">  
-  <meta name="theme-color" content="#102c26">  
+  <meta name="theme-color" content="#183C32">  
   <meta name="description" content="ميعاد - منصة مجانية للبحث عن الخدمات وحجز المواعيد لدى العيادات والحلاقين والصالونات ومختلف الأنشطة.">  
   <title>ميعاد | موعدك يبدأ من هنا</title>  
   <link rel="preconnect" href="https://fonts.googleapis.com">  
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>  
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">  
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">  
   <link rel="stylesheet" href="css/style.css">  
+  <link rel="stylesheet" href="css/design-system.css">  
   <style>  
     :root {  
-      --green: #123c32;  
-      --green-dark: #0b2822;  
-      --gold: #d8bd7c;  
-      --cream: #f7f6f0;  
-      --ink: #1b2b26;  
-      --muted: #75817b;  
-      --white: #fff;  
+      --color-background: #F7F6F2;
+      --color-surface: #FFFFFF;
+      --color-primary: #183C32;
+      --color-primary-dark: #102B24;
+      --color-accent: #C5A875;
+      --color-text: #292C29;
+      --color-muted: #85857D;
+      --color-border: #E9E5DC;
+      --green: var(--color-primary);  
+      --green-dark: var(--color-primary-dark);  
+      --gold: var(--color-accent);  
+      --cream: var(--color-background);  
+      --ink: var(--color-text);  
+      --muted: var(--color-muted);  
+      --white: var(--color-surface);  
     }  
     * { box-sizing: border-box; }  
     html { scroll-behavior: smooth; }  
     body {  
       margin: 0;  
-      font-family: "Cairo", sans-serif;  
-      color: var(--ink);  
-      background: var(--cream);  
-      line-height: 1.8;  
+      font-family: "IBM Plex Sans Arabic", "Inter", -apple-system, sans-serif;  
+      color: var(--color-text);  
+      background: var(--color-background);  
+      line-height: 1.75;  
     }  
     a { color: inherit; text-decoration: none; }  
     button, input, select { font: inherit; }  
@@ -71,7 +80,7 @@
       padding: 8px 16px;
       color: #a33c36;
       font-weight: 700;
-      font-family: "Cairo", sans-serif;
+      font-family: inherit;
       cursor: pointer;
       transition: all .2s;
     }
@@ -103,7 +112,7 @@
       background: rgba(255,255,255,.05); padding: 7px 18px;  
       border-radius: 100px; font-size: 13px; font-weight: 800;  
     }  
-    .hero h1 { font-size: clamp(32px, 5.2vw, 54px); line-height: 1.35; margin: 20px 0 14px; font-weight: 900; }  
+    .hero h1 { font-size: clamp(30px, 5vw, 50px); line-height: 1.35; margin: 20px 0 14px; font-weight: 700; color: #FFFFFF; }  
     .hero h1 span { color: var(--gold); }  
     .hero-copy { color: #dce7e1; font-size: clamp(14px, 2vw, 17px); max-width: 680px; margin: 0 auto 32px; line-height: 1.8; }  
 
@@ -143,7 +152,7 @@
     }
     .fresha-input-wrapper input {
       width: 100%; border: 0; outline: none; background: transparent;
-      color: var(--ink); font-family: "Cairo", sans-serif;
+      color: var(--ink); font-family: inherit;
       font-size: 14px; font-weight: 700;
       padding: 0; margin: 0;
     }
@@ -162,7 +171,7 @@
       padding: 13px 28px;
       font-size: 15px;
       font-weight: 800;
-      font-family: "Cairo", sans-serif;
+      font-family: inherit;
       cursor: pointer;
       display: inline-flex; align-items: center; gap: 8px;
       transition: all .25s ease;
@@ -195,7 +204,7 @@
       border-radius: 100px;
       padding: 6px 15px;
       font-size: 12px; font-weight: 700;
-      font-family: "Cairo", sans-serif;
+      font-family: inherit;
       cursor: pointer;
       transition: all .2s ease;
     }

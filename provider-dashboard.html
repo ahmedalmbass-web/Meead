@@ -4,55 +4,69 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#102c26">
+  <meta name="theme-color" content="#183C32">
   <meta name="description" content="لوحة إدارة نشاطك التجاري على منصة ميعاد.">
   <title>إدارة نشاطي | ميعاد</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/design-system.css">
 
   <style>
     :root {
-      --green: #123c32;
-      --green-dark: #0b2822;
-      --gold: #d8bd7c;
-      --cream: #f7f6f0;
-      --ink: #1b2b26;
-      --muted: #75817b;
-      --border: #e8e8df;
-      --danger: #a33c36;
+      --color-background: #F7F6F2;
+      --color-surface: #FFFFFF;
+      --color-primary: #183C32;
+      --color-primary-dark: #102B24;
+      --color-accent: #C5A875;
+      --color-text: #292C29;
+      --color-muted: #85857D;
+      --color-border: #E9E5DC;
+      --green: var(--color-primary);
+      --green-dark: var(--color-primary-dark);
+      --gold: var(--color-accent);
+      --cream: var(--color-background);
+      --ink: var(--color-text);
+      --muted: var(--color-muted);
+      --border: var(--color-border);
+      --danger: #A33A34;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: "Cairo", sans-serif;
-      color: var(--ink);
-      background: var(--cream);
-      line-height: 1.8;
+      font-family: "IBM Plex Sans Arabic", "Inter", sans-serif;
+      color: var(--color-text);
+      background: var(--color-background);
+      line-height: 1.75;
     }
 
     button, input, select, textarea { font: inherit; }
     [hidden] { display: none !important; }
 
     .dashboard-header {
-      background: var(--green-dark);
-      color: white;
-      padding: 16px 5%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-text);
+      padding: 14px 5%;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 15px;
       flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 50;
     }
 
     .dashboard-brand {
-      font-size: 25px;
-      font-weight: 900;
-      color: white;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--color-primary);
       text-decoration: none;
     }
 
@@ -65,23 +79,23 @@
 
     .dashboard-nav a,
     .dashboard-nav button {
-      color: white;
+      color: var(--color-primary);
       text-decoration: none;
-      background: transparent;
-      border: 1px solid rgba(216, 189, 124, 0.35);
-      border-radius: 10px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
       padding: 8px 14px;
       cursor: pointer;
       font-size: 13px;
       font-family: inherit;
-      font-weight: 700;
-      transition: all .25s ease;
+      font-weight: 600;
+      transition: all .2s ease;
     }
 
     .dashboard-nav a:hover,
     .dashboard-nav button:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: var(--gold);
+      background: var(--color-background);
+      border-color: var(--color-accent);
       transform: translateY(-1px);
     }
 
