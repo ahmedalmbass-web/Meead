@@ -3,22 +3,30 @@ MEEAD | Premium Arabic Booking Platform
 RTL - Responsive - Mobile First
 ========================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Alexandria:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
---green: #123c32;
---green-dark: #0b2822;
---green-light: #e9f0eb;
---gold: #d8bd7c;
---gold-light: #ead8ad;
---cream: #f8f7f2;
---white: #ffffff;
---ink: #1b2b26;
---muted: #778078;
---border: #e7e8df;
---radius: 20px;
---radius-btn: 10px;
---shadow: 0 16px 48px rgba(24, 52, 40, 0.08);
+--color-background: #F7F6F2;
+--color-surface: #FFFFFF;
+--color-primary: #183C32;
+--color-primary-dark: #102B24;
+--color-accent: #C5A875;
+--color-text: #292C29;
+--color-muted: #85857D;
+--color-border: #E9E5DC;
+--green: var(--color-primary);
+--green-dark: var(--color-primary-dark);
+--green-light: #EEF4F1;
+--gold: var(--color-accent);
+--gold-light: #F7F1E4;
+--cream: var(--color-background);
+--white: var(--color-surface);
+--ink: var(--color-text);
+--muted: var(--color-muted);
+--border: var(--color-border);
+--radius: 16px;
+--radius-btn: 8px;
+--shadow: 0 2px 10px rgba(24, 60, 50, 0.05);
 --container: 1160px;
 }
 
@@ -33,10 +41,10 @@ scroll-padding-top: 90px;
 
 body {
 margin: 0;
-font-family: "Cairo", "Alexandria", Tahoma, Arial, sans-serif;
-background: var(--cream);
-color: var(--ink);
-line-height: 1.8;
+font-family: "IBM Plex Sans Arabic", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+background: var(--color-background);
+color: var(--color-text);
+line-height: 1.75;
 -webkit-font-smoothing: antialiased;
 direction: rtl;
 }
@@ -46,7 +54,7 @@ button,
 input,
 select,
 textarea {
-font-family: "Cairo", "Alexandria", Tahoma, Arial, sans-serif;
+font-family: "IBM Plex Sans Arabic", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 a {
