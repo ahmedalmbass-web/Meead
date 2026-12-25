@@ -839,6 +839,40 @@ exports.handler = async (event) => {
       return generic();
     }
 
+    // ───────── التحقق من رمز الاستعادة قبل الانتقال إلى تعيين كلمة المرور ─────────
+    if (event.httpMethod === "POST" && action === "verify-reset-code") {
+      const parsed = parseBody(event);
+      if (parsed.error) return parsed.error;
+
+      const email = String(parsed.body.email || "").trim().toLowerCase();
+      const code = String(parsed.body.code || "").trim();
+      if (!isValidEmail(email) || !/^\d{6}$/.test(code)) {
+        return response(400, { message: "الرمز غير صحيح أو منتهي الصلاحية" });
+      }
+
+      const ipLimit = await rateLimit(db, `verify-reset:ip:${ip}`, 10, 900);
+      if (!ipLimit.allowed) return tooMany(ipLimit);
+      await ensurePasswordResetsTable(db);
+
+      const user = (await db.execute({
+        sql: "SELECT id FROM users WHERE email = ? AND email_verified_at IS NOT NULL LIMIT 1",
+        args: [email],
+      })).rows[0];
+      if (!user) return response(400, { message: "الرمز غير صحيح أو منتهي الصلاحية" });
+
+      const record = (await db.execute({
+        sql: `SELECT code_hash, expires_at, attempts FROM password_resets
+              WHERE user_id = ? ORDER BY id DESC LIMIT 1`,
+        args: [Number(user.id)],
+      })).rows[0];
+      const now = Math.floor(Date.now() / 1000);
+      if (!record || Number(record.expires_at) < now || Number(record.attempts) >= 5 ||
+          !safeEqualHex(record.code_hash, codeHash(Number(user.id), code))) {
+        return response(400, { message: "الرمز غير صحيح أو منتهي الصلاحية" });
+      }
+      return response(200, { message: "تم التحقق من الرمز بنجاح." });
+    }
+
     // ───────── تعيين كلمة المرور الجديدة باستخدام الكود ─────────
     if (event.httpMethod === "POST" && action === "reset-password") {
       const parsed = parseBody(event);
