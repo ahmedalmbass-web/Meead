@@ -1,10 +1,4 @@
-/* =========================================
-MEEAD | Premium Arabic Booking Platform
-RTL - Responsive - Mobile First
-========================================= */
-
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
-
+/* MEEAD shared styles — fonts are loaded once from each page head. */
 :root {
 --color-background: #F7F6F2;
 --color-surface: #FFFFFF;
