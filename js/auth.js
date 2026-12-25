@@ -189,6 +189,10 @@ document.addEventListener("DOMContentLoaded", () => {
       return requestAuth("forgot-password", { email });
     },
 
+    async verifyResetCode(email, code) {
+      return requestAuth("verify-reset-code", { email, code });
+    },
+
     async resetPassword(email, code, new_password) {
       return requestAuth("reset-password", {
         email,

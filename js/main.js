@@ -32,6 +32,17 @@ document.addEventListener("DOMContentLoaded", () => {
     "خدمات أخرى": "خدمات أخرى"
   };
 
+  const categoryIconSvgs = {
+    "العيادات الطبية": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/><path d="M7 7h10v10H7z"/></svg>',
+    "عيادات الأسنان": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4c-3 0-4 3-3 7l2 8c.5 2 2 2 3 0l2-4 2 4c1 2 2.5 2 3 0l2-8c1-4 0-7-3-7-2 0-3 1-4 1s-2-1-4-1Z"/></svg>',
+    "الحلاقة الرجالية": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a5 5 0 0 0 10 0V3M12 15v6M8 21h8"/></svg>',
+    "الصالونات والجمال": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4c0 4 10 4 10 0M7 4v5a5 5 0 0 0 10 0V4M12 14v7M9 21h6"/></svg>',
+    "الرياضة واللياقة": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></svg>',
+    "التصوير والمناسبات": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-2h4l2 2h4v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+    "الخدمات المهنية": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6 4 4M4 20l5.5-1 10-10a2.8 2.8 0 0 0-4-4l-10 10L4 20Z"/></svg>',
+    "خدمات أخرى": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/></svg>'
+  };
+
   const categoryIcons = {
     "العيادات الطبية": "🩺",
     "عيادات الأسنان": "🦷",
@@ -619,7 +630,7 @@ document.addEventListener("DOMContentLoaded", () => {
     results.appendChild(element("h2", headerTitle, "font-size:24px;margin:0 0 8px;color:#123c32;font-weight:900"));
     results.appendChild(element(
       "p",
-      errorMessage || `تم العثور على ${items.length.toLocaleString("ar")} نشاط مسجل يمكنك حجز مواعيدك لديهم فوراً.`,
+      errorMessage || `تم العثور على ${items.length.toLocaleString("ar")} نشاطاً. استعرض الخدمات والتفاصيل واختر الموعد المناسب لك.`,
       "color:#75817b;font-size:13px;margin:0 0 20px"
     ));
 
@@ -702,7 +713,10 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         const placeholder = document.createElement("div");
         placeholder.className = "fresha-card-placeholder";
-        const iconSpan = element("span", categoryIcons[provider.category] || "📍", "font-size:42px");
+        const iconSpan = document.createElement("span");
+        iconSpan.className = "meead-category-symbol";
+        iconSpan.setAttribute("aria-hidden", "true");
+        iconSpan.innerHTML = categoryIconSvgs[provider.category] || categoryIconSvgs["خدمات أخرى"];
         placeholder.appendChild(iconSpan);
         mediaWrap.appendChild(placeholder);
       }

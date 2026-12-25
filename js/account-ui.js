@@ -118,46 +118,93 @@ document.addEventListener("DOMContentLoaded", () => {
   resetPasswordForm.hidden = true;
 
   const resetCodeLabel = document.createElement("label");
+  resetCodeLabel.className = "otp-heading";
   resetCodeLabel.htmlFor = "resetCodeInput";
-  resetCodeLabel.textContent = "كود الاستعادة (6 أرقام)";
+  resetCodeLabel.textContent = "رمز التحقق";
 
+  const otpWrap = document.createElement("div");
+  otpWrap.className = "meead-otp";
+  otpWrap.setAttribute("dir", "ltr");
+  otpWrap.setAttribute("role", "group");
+  otpWrap.setAttribute("aria-label", "رمز التحقق المكون من ستة أرقام");
+  const otpCells = [];
+  for (let i = 0; i < 6; i++) {
+    const cell = document.createElement("span");
+    cell.className = "meead-otp-cell";
+    cell.setAttribute("aria-hidden", "true");
+    otpWrap.appendChild(cell);
+    otpCells.push(cell);
+  }
   const resetCodeInput = document.createElement("input");
   resetCodeInput.id = "resetCodeInput";
+  resetCodeInput.className = "meead-otp-input";
   resetCodeInput.type = "text";
   resetCodeInput.inputMode = "numeric";
+  resetCodeInput.autocomplete = "one-time-code";
   resetCodeInput.maxLength = 6;
   resetCodeInput.pattern = "[0-9]{6}";
   resetCodeInput.required = true;
   resetCodeInput.dir = "ltr";
-  resetCodeInput.style.textAlign = "center";
-  resetCodeInput.style.letterSpacing = "6px";
-  resetCodeInput.style.fontSize = "20px";
+  resetCodeInput.setAttribute("aria-label", "أدخل رمز التحقق المكون من ستة أرقام");
+  otpWrap.appendChild(resetCodeInput);
 
+  const otpFeedback = document.createElement("p");
+  otpFeedback.className = "meead-otp-feedback";
+  otpFeedback.setAttribute("role", "status");
+  otpFeedback.setAttribute("aria-live", "polite");
+  otpWrap.setAttribute("aria-describedby", "resetOtpFeedback");
+  otpFeedback.id = "resetOtpFeedback";
+  const resetVerifySubmit = document.createElement("button");
+  resetVerifySubmit.type = "submit";
+  resetVerifySubmit.textContent = "التحقق والمتابعة";
+  resetVerifySubmit.disabled = true;
+  const resetResendButton = document.createElement("button");
+  resetResendButton.type = "button";
+  resetResendButton.className = "meead-resend";
+  resetResendButton.textContent = "إعادة إرسال الرمز";
+  const resetBackButton = document.createElement("button");
+  resetBackButton.type = "button";
+  resetBackButton.className = "btn-auth-back";
+  resetBackButton.innerHTML = "<span>←</span> <span>تغيير البريد الإلكتروني</span>";
+  resetPasswordForm.append(resetCodeLabel, otpWrap, otpFeedback, resetVerifySubmit, resetResendButton, resetBackButton);
+
+  const resetNewForm = document.createElement("form");
+  resetNewForm.id = "resetNewForm";
+  resetNewForm.hidden = true;
   const resetPassLabel = document.createElement("label");
   resetPassLabel.htmlFor = "resetNewPass";
   resetPassLabel.textContent = "كلمة المرور الجديدة";
-
   const resetPassInput = document.createElement("input");
   resetPassInput.id = "resetNewPass";
   resetPassInput.type = "password";
   resetPassInput.required = true;
   resetPassInput.minLength = 8;
+  resetPassInput.maxLength = 72;
   resetPassInput.autocomplete = "new-password";
-
-  const resetSubmit = document.createElement("button");
-  resetSubmit.type = "submit";
-  resetSubmit.textContent = "حفظ كلمة المرور الجديدة";
-
-  const backFromReset = document.createElement("button");
-  backFromReset.type = "button";
-  backFromReset.className = "btn-auth-back";
-  backFromReset.innerHTML = "<span>←</span> <span>العودة لتسجيل الدخول</span>";
-
-  resetPasswordForm.append(resetCodeLabel, resetCodeInput, resetPassLabel, resetPassInput, resetSubmit, backFromReset);
+  resetPassInput.placeholder = "8 أحرف على الأقل";
+  const resetPassConfirmLabel = document.createElement("label");
+  resetPassConfirmLabel.htmlFor = "resetNewPassConfirm";
+  resetPassConfirmLabel.textContent = "تأكيد كلمة المرور";
+  const resetPassConfirm = document.createElement("input");
+  resetPassConfirm.id = "resetNewPassConfirm";
+  resetPassConfirm.type = "password";
+  resetPassConfirm.required = true;
+  resetPassConfirm.minLength = 8;
+  resetPassConfirm.autocomplete = "new-password";
+  resetPassConfirm.placeholder = "أعد كتابة كلمة المرور";
+  const resetNewSubmit = document.createElement("button");
+  resetNewSubmit.type = "submit";
+  resetNewSubmit.textContent = "حفظ كلمة المرور الجديدة";
+  const resetNewBack = document.createElement("button");
+  resetNewBack.type = "button";
+  resetNewBack.className = "btn-auth-back";
+  resetNewBack.innerHTML = "<span>←</span> <span>العودة إلى رمز التحقق</span>";
+  resetNewForm.append(resetPassLabel, resetPassInput, resetPassConfirmLabel, resetPassConfirm, resetNewSubmit, resetNewBack);
 
   if (panel) {
     panel.insertBefore(forgotForm, status || null);
     panel.insertBefore(resetPasswordForm, status || null);
+    panel.insertBefore(resetNewForm, status || null);
   }
 
   // إضافة / ربط رابط "نسيت كلمة المرور؟" أسفل حقل كلمة المرور مباشرة
@@ -184,9 +231,35 @@ document.addEventListener("DOMContentLoaded", () => {
     forgotBtn.className = "forgot-password-link";
   }
 
+  function renderResetOtp(state = "") {
+    const digits = resetCodeInput.value;
+    otpCells.forEach((cell, index) => {
+      cell.textContent = digits[index] || "";
+      cell.classList.toggle("is-current", index === digits.length && digits.length < 6 && state !== "error" && state !== "success");
+      cell.classList.toggle("is-filled", Boolean(digits[index]));
+      cell.classList.toggle("is-error", state === "error");
+      cell.classList.toggle("is-success", state === "success");
+    });
+    otpWrap.classList.toggle("is-error", state === "error");
+    otpWrap.classList.toggle("is-success", state === "success");
+    resetVerifySubmit.disabled = digits.length !== 6;
+  }
   resetCodeInput.addEventListener("input", () => {
     resetCodeInput.value = resetCodeInput.value.replace(/\D/g, "").slice(0, 6);
+    otpFeedback.textContent = "";
+    renderResetOtp();
   });
+  resetCodeInput.addEventListener("paste", (event) => {
+    event.preventDefault();
+    const pasted = (event.clipboardData || window.clipboardData).getData("text").replace(/\D/g, "").slice(0, 6);
+    resetCodeInput.value = pasted;
+    renderResetOtp();
+  });
+  resetCodeInput.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") resetCodeInput.blur();
+  });
+  otpWrap.addEventListener("click", () => resetCodeInput.focus());
+  renderResetOtp();
 
   function stopCooldown() {
     if (cooldownTimer) {
@@ -560,15 +633,19 @@ document.addEventListener("DOMContentLoaded", () => {
     const profiling = mode === "profile";
     const forgotting = mode === "forgot";
     const resetting = mode === "reset";
+    const resettingNew = mode === "reset-new";
 
-    if (loginForm) loginForm.hidden = registering || verifying || profiling || forgotting || resetting;
+    if (loginForm) loginForm.hidden = registering || verifying || profiling || forgotting || resetting || resettingNew;
     if (registerForm) registerForm.hidden = !registering;
     verifyForm.hidden = !verifying;
     profileForm.hidden = !profiling;
     forgotForm.hidden = !forgotting;
     resetPasswordForm.hidden = !resetting;
+    resetNewForm.hidden = !resettingNew;
 
-    if (tabs) tabs.style.display = verifying || profiling || forgotting || resetting ? "none" : "";
+    if (tabs) tabs.style.display = verifying || profiling || forgotting || resetting || resettingNew ? "none" : "";
+    if (showLoginBtn) showLoginBtn.classList.toggle("active", !registering);
+    if (showRegisterBtn) showRegisterBtn.classList.toggle("active", registering);
 
     if (title) {
       title.textContent = verifying
@@ -578,8 +655,10 @@ document.addEventListener("DOMContentLoaded", () => {
           : forgotting
             ? "استعادة كلمة المرور"
             : resetting
-              ? "تعيين كلمة المرور الجديدة"
-              : registering
+              ? "تحقق من بريدك الإلكتروني"
+              : resettingNew
+                ? "أنشئ كلمة مرور جديدة"
+                : registering
                 ? "إنشاء حساب جديد"
                 : "مرحبًا بك في ميعاد";
     }
@@ -592,8 +671,10 @@ document.addEventListener("DOMContentLoaded", () => {
           : forgotting
             ? "أدخل بريدك الإلكتروني المسجل لنرسل لك رمز الاستعادة."
             : resetting
-              ? "أدخل الرمز المكون من 6 أرقام مع كلمة المرور الجديدة."
-              : registering
+              ? "أدخل الرمز المكوّن من 6 أرقام الذي أرسلناه إلى بريدك الإلكتروني."
+              : resettingNew
+                ? "اختر كلمة مرور قوية لا تقل عن 8 أحرف لحماية حسابك."
+                : registering
                 ? "أنشئ حسابك للبدء في استخدام المنصة."
                 : "سجّل دخولك للمتابعة.";
     }
@@ -751,7 +832,10 @@ document.addEventListener("DOMContentLoaded", () => {
       const res = await auth.forgotPassword(email);
       pendingResetEmail = email;
       switchMode("reset");
-      setStatus(res.message || "أرسلنا رمز الاستعادة إلى بريدك.", "success");
+      resetCodeInput.value = "";
+      otpFeedback.textContent = `إذا كان البريد مسجلاً، فقد أرسلنا رمزاً من 6 أرقام إلى ${email}.`;
+      renderResetOtp();
+      startResetCooldown(60);
       resetCodeInput.focus();
     } catch (err) {
       setStatus(err.message || "تعذر إرسال الرمز.");
@@ -764,33 +848,107 @@ document.addEventListener("DOMContentLoaded", () => {
   resetPasswordForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const code = resetCodeInput.value.trim();
-    const newPassword = resetPassInput.value;
+    if (!pendingResetEmail || !/^\d{6}$/.test(code)) return;
 
-    if (!pendingResetEmail) {
-      setStatus("يرجى إدخال بريدك الإلكتروني أولاً.");
+    resetVerifySubmit.disabled = true;
+    resetVerifySubmit.textContent = "جارٍ التحقق...";
+    otpFeedback.textContent = "نتحقق من الرمز...";
+    otpFeedback.className = "meead-otp-feedback";
+    try {
+      await auth.verifyResetCode(pendingResetEmail, code);
+      renderResetOtp("success");
+      otpFeedback.textContent = "تم التحقق بنجاح. يمكنك الآن تعيين كلمة مرور جديدة.";
+      otpFeedback.classList.add("success");
+      window.setTimeout(() => {
+        switchMode("reset-new");
+        resetPassInput.focus();
+      }, 420);
+    } catch (err) {
+      renderResetOtp("error");
+      otpFeedback.textContent = err.message || "الرمز غير صحيح. تحقق من الأرقام وحاول مجدداً.";
+      otpFeedback.classList.add("error");
+      resetCodeInput.value = "";
+      window.setTimeout(() => { renderResetOtp(); resetCodeInput.focus(); }, 650);
+    } finally {
+      resetVerifySubmit.textContent = "التحقق والمتابعة";
+      resetVerifySubmit.disabled = resetCodeInput.value.length !== 6;
+    }
+  });
+
+  let resetCooldownTimer = null;
+  function startResetCooldown(seconds = 60) {
+    if (resetCooldownTimer) clearInterval(resetCooldownTimer);
+    let left = seconds;
+    resetResendButton.disabled = true;
+    resetResendButton.textContent = `إعادة الإرسال بعد ${left} ثانية`;
+    resetCooldownTimer = setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(resetCooldownTimer);
+        resetCooldownTimer = null;
+        resetResendButton.disabled = false;
+        resetResendButton.textContent = "إعادة إرسال الرمز";
+      } else {
+        resetResendButton.textContent = `إعادة الإرسال بعد ${left} ثانية`;
+      }
+    }, 1000);
+  }
+  resetResendButton.addEventListener("click", async () => {
+    if (!pendingResetEmail || resetResendButton.disabled) return;
+    resetResendButton.disabled = true;
+    resetResendButton.textContent = "جارٍ الإرسال...";
+    try {
+      const result = await auth.forgotPassword(pendingResetEmail);
+      resetCodeInput.value = "";
+      otpFeedback.textContent = result.message || "إذا كان البريد مسجلاً، أرسلنا رمزاً جديداً.";
+      renderResetOtp();
+      startResetCooldown(60);
+    } catch (err) {
+      otpFeedback.textContent = err.message || "تعذر إرسال الرمز الآن.";
+      resetResendButton.disabled = false;
+      resetResendButton.textContent = "إعادة إرسال الرمز";
+    }
+  });
+  resetBackButton.addEventListener("click", () => {
+    switchMode("forgot");
+    forgotInput.value = pendingResetEmail;
+  });
+  resetNewBack.addEventListener("click", () => switchMode("reset"));
+
+  resetNewForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const code = resetCodeInput.value.trim();
+    const newPassword = resetPassInput.value;
+    if (!pendingResetEmail || !/^\d{6}$/.test(code)) {
+      setStatus("انتهت جلسة التحقق. اطلب رمزاً جديداً.", "error");
       switchMode("forgot");
       return;
     }
-
-    resetSubmit.disabled = true;
-    resetSubmit.textContent = "جارٍ حفظ كلمة المرور...";
+    if (newPassword !== resetPassConfirm.value) {
+      setStatus("كلمتا المرور غير متطابقتين.", "error");
+      resetPassConfirm.focus();
+      return;
+    }
+    resetNewSubmit.disabled = true;
+    resetNewSubmit.textContent = "جارٍ حفظ كلمة المرور...";
     setStatus("");
-
     try {
       const res = await auth.resetPassword(pendingResetEmail, code, newPassword);
       const emailForLogin = pendingResetEmail;
       switchMode("login");
       const loginEmailInput = document.getElementById("loginEmail");
       if (loginEmailInput) loginEmailInput.value = emailForLogin;
-      setStatus(res.message || "تم تغيير كلمة المرور بنجاح! يمكنك الآن تسجيل الدخول.", "success");
+      setStatus(res.message || "تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.", "success");
+      resetNewForm.reset();
       resetPasswordForm.reset();
       pendingResetEmail = "";
       document.getElementById("loginPassword")?.focus();
     } catch (err) {
-      setStatus(err.message || "تعذر إعادة تعيين كلمة المرور.");
+      setStatus(err.message || "تعذر إعادة تعيين كلمة المرور.", "error");
+      if (/الرمز|منتهي/.test(err.message || "")) switchMode("reset");
     } finally {
-      resetSubmit.disabled = false;
-      resetSubmit.textContent = "حفظ كلمة المرور الجديدة";
+      resetNewSubmit.disabled = false;
+      resetNewSubmit.textContent = "حفظ كلمة المرور الجديدة";
     }
   });
 
