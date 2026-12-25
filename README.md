@@ -50,3 +50,7 @@ Meead — منصة ميعاد للحجوزات الذكية
 تنبيه أمني
 
 يُمنع رفع كلمات المرور ومفاتيح الخدمات وبيانات الاتصال السرية بقاعدة البيانات أو ملفات البيئة التي تحتوي على أسرار.
+
+
+## UX update
+Authentication now uses a dedicated 6-digit verification stage for password recovery, followed by a separate new-password stage. Search and category discovery have also received a responsive visual refinement. See `UI-UX-REVIEW.md`.

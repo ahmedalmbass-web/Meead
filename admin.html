@@ -99,8 +99,10 @@
       .admin-nav-btn { width: auto; white-space: nowrap; }
     }
   </style>
+  <link rel="stylesheet" href="css/meead-refinement.css">
 </head>
-<body>
+<body class="admin-page">
+  <a class="skip-link" href="#main-content">تجاوز إلى المحتوى</a>
   <header>
     <div>
       <h1>ميعاد | لوحة تحكم الإدارة</h1>
@@ -125,7 +127,7 @@
       <button type="button" class="admin-nav-btn" data-tab="tabLogs">🛡️ سجل عمليات الإدارة</button>
     </aside>
 
-    <main class="admin-content">
+    <main class="admin-content" id="main-content">
       <div id="message" role="status" aria-live="polite">جارٍ التحقق من صلاحية المدير وتحميل البيانات...</div>
 
       <div id="dashboard" hidden>
