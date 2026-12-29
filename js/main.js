@@ -101,7 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="fresha-step-line" id="stepLine2"></div>
         <div class="fresha-step-indicator" data-step="3" id="stepIndicator3">
           <span class="fresha-step-badge">٣</span>
-          <span class="fresha-step-name">التأكيد والدفع</span>
+          <span class="fresha-step-name">بيانات الطلب والدفع</span>
         </div>
       </nav>
 
@@ -135,7 +135,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
           <div class="fresha-modal-nav-bar">
             <button type="button" id="btnBackToStep1" class="fresha-btn-nav-prev">← السابق: الخدمات</button>
-            <button type="button" id="btnGoToStep3" class="fresha-btn-nav-next" disabled>التالي: التأكيد والدفع ←</button>
+            <button type="button" id="btnGoToStep3" class="fresha-btn-nav-next" disabled>التالي: بيانات الطلب ←</button>
           </div>
         </div>
 
@@ -174,9 +174,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             <div id="meeadPaymentSection" style="margin:14px 0;padding:16px;background:#fbfbf8;border:1px solid #d5ceba;border-radius:14px;">
               <h4 style="margin:0 0 8px;color:#123c32;font-size:15px;display:flex;align-items:center;gap:6px;">
-                <span>💳</span> وسيلة الدفع وتأكيد الحجز في اليمن
+                <span>💳</span> وسيلة الدفع وإرسال الطلب
               </h4>
-              <p style="font-size:12px;color:#666;margin:0 0 12px;">اختر طريقة الدفع المناسبة وأدخل بيانات الإشعار لتأكيد موعدك:</p>
+              <p style="font-size:12px;color:#666;margin:0 0 12px;">اختر وسيلة الدفع التي يحددها النشاط، وأدخل بيانات العملية إن طُلبت. سيراجع صاحب النشاط طلبك قبل تأكيد الموعد.</p>
 
               <label for="meeadPaymentMethod" style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">طريقة الدفع أو التحويل</label>
               <select id="meeadPaymentMethod" name="payment_method" class="fresha-date-input-field" style="margin-bottom:10px;"></select>
@@ -189,6 +189,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 <label for="meeadSenderName" style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">اسم المحوّل (صاحب الحساب/الحوالة)</label>
                 <input id="meeadSenderName" type="text" placeholder="الاسم كما يظهر في إشعار التحويل" class="fresha-date-input-field" style="margin-bottom:10px;">
+                <label for="meeadPaymentReceipt" style="display:block;font-size:13px;font-weight:700;margin-bottom:4px;">صورة سند التحويل</label>
+                <input id="meeadPaymentReceipt" type="file" accept="image/jpeg,image/png,image/webp" class="fresha-date-input-field" style="margin-bottom:6px;">
+                <small style="display:block;color:#68736d;margin-bottom:10px;">صورة JPG أو PNG أو WEBP، بحد أقصى 1 ميجابايت.</small>
               </div>
             </div>
 
@@ -198,8 +201,8 @@ document.addEventListener("DOMContentLoaded", () => {
             <!-- Deferred Authentication Inline Card (Fresha Point 5) -->
             <div id="freshaDeferredAuth" class="fresha-deferred-auth" hidden>
               <div class="deferred-auth-header">
-                <h4>🔒 تسجيل الدخول مطلوب لتأكيد الحجز</h4>
-                <p>سجّل دخولك أو أنشئ حساباً سريعاً لمتابعة حجزك وتأكيده دون فقدان اختياراتك:</p>
+                <h4>🔒 سجّل الدخول لإرسال طلب الحجز</h4>
+                <p>سجّل دخولك أو أنشئ حسابًا لإرسال الطلب ومتابعة حالته دون فقدان اختياراتك:</p>
               </div>
 
               <div class="deferred-auth-tabs">
@@ -211,7 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <div id="deferredLoginForm" class="deferred-auth-form">
                 <input type="email" id="deferredLoginEmail" class="deferred-auth-input" placeholder="البريد الإلكتروني" autocomplete="email" required>
                 <input type="password" id="deferredLoginPassword" class="deferred-auth-input" placeholder="كلمة المرور" autocomplete="current-password" required>
-                <button type="button" id="btnDeferredLoginSubmit" class="deferred-auth-submit-btn">دخول وتأكيد الحجز فوراً</button>
+                <button type="button" id="btnDeferredLoginSubmit" class="deferred-auth-submit-btn">دخول ومتابعة طلب الحجز</button>
               </div>
 
               <!-- Quick Register Form -->
@@ -220,14 +223,14 @@ document.addEventListener("DOMContentLoaded", () => {
                 <input type="email" id="deferredRegEmail" class="deferred-auth-input" placeholder="البريد الإلكتروني" autocomplete="email" required>
                 <input type="tel" id="deferredRegPhone" class="deferred-auth-input" placeholder="رقم الهاتف (مثال: 771234567)" autocomplete="tel" minlength="9" maxlength="9" pattern="7[0-9]{8}" required>
                 <input type="password" id="deferredRegPassword" class="deferred-auth-input" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="new-password" minlength="8" required>
-                <button type="button" id="btnDeferredRegisterSubmit" class="deferred-auth-submit-btn">إنشاء حساب وتأكيد الحجز</button>
+                <button type="button" id="btnDeferredRegisterSubmit" class="deferred-auth-submit-btn">إنشاء حساب وإرسال الطلب</button>
               </div>
 
               <!-- Quick Verify Code Form -->
               <div id="deferredVerifyForm" class="deferred-auth-form" hidden>
                 <p style="font-size:12px;color:#123c32;margin:0 0 8px;">تم إرسال كود التحقق (6 أرقام) إلى بريدك الإلكتروني. أدخل الكود لتأكيد الحساب وإكمال الحجز:</p>
                 <input type="text" id="deferredVerifyCode" class="deferred-auth-input" placeholder="123456" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" style="letter-spacing:4px;text-align:center;font-size:16px;">
-                <button type="button" id="btnDeferredVerifySubmit" class="deferred-auth-submit-btn">تأكيد الكود وإكمال الحجز</button>
+                <button type="button" id="btnDeferredVerifySubmit" class="deferred-auth-submit-btn">تأكيد الكود وإرسال الطلب</button>
               </div>
 
               <p id="deferredAuthStatus" class="deferred-auth-status" role="status"></p>
@@ -1241,6 +1244,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (selected) {
         payBox.innerHTML = selected.desc;
         payInputs.style.display = selected.val === "cash" ? "none" : "block";
+        const receiptInput = modal.querySelector("#meeadPaymentReceipt");
+        if (receiptInput) receiptInput.required = selected.val !== "cash";
       }
     };
 
@@ -1276,9 +1281,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const paymentMethod = paySelect?.value || "cash";
     const paymentRef = payRefInput?.value.trim() || "";
     const senderName = senderNameInput?.value.trim() || "";
-
-    if (paymentMethod !== "cash" && (!paymentRef || !senderName)) {
-      bookingStatus.textContent = "يرجى إدخال رقم العملية/الحوالة واسم المحول لتأكيد حجزك.";
+    const receiptFile = modal.querySelector("#meeadPaymentReceipt")?.files?.[0] || null;
+    if (paymentMethod !== "cash" && (!paymentRef || !senderName || !receiptFile)) {
+      bookingStatus.textContent = "يرجى إدخال رقم العملية واسم المحوّل وإرفاق صورة سند التحويل.";
+      return;
+    }
+    if (receiptFile && (!/^image\/(jpeg|png|webp)$/.test(receiptFile.type) || receiptFile.size > 1024 * 1024)) {
+      bookingStatus.textContent = "صورة السند يجب أن تكون JPG أو PNG أو WEBP وبحجم لا يتجاوز 1 ميجابايت.";
       return;
     }
 
@@ -1352,7 +1361,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     } finally {
       btnDeferredLoginSubmit.disabled = false;
-      btnDeferredLoginSubmit.textContent = "دخول وتأكيد الحجز فوراً";
+      btnDeferredLoginSubmit.textContent = "دخول ومتابعة طلب الحجز";
     }
   });
 
@@ -1395,7 +1404,7 @@ document.addEventListener("DOMContentLoaded", () => {
       deferredAuthStatus.textContent = err.message || "تعذر إنشاء الحساب. حاول مجدداً.";
     } finally {
       btnDeferredRegisterSubmit.disabled = false;
-      btnDeferredRegisterSubmit.textContent = "إنشاء حساب وتأكيد الحجز";
+      btnDeferredRegisterSubmit.textContent = "إنشاء حساب وإرسال الطلب";
     }
   });
 
@@ -1422,7 +1431,7 @@ document.addEventListener("DOMContentLoaded", () => {
       deferredAuthStatus.textContent = err.message || "كود التحقق غير صحيح أو انتهت صلاحيته.";
     } finally {
       btnDeferredVerifySubmit.disabled = false;
-      btnDeferredVerifySubmit.textContent = "تأكيد الكود وإكمال الحجز";
+      btnDeferredVerifySubmit.textContent = "تأكيد الكود وإرسال الطلب";
     }
   });
 
@@ -1438,6 +1447,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const paymentMethod = paySelect?.value || "cash";
     const paymentRef = payRefInput?.value.trim() || "";
     const senderName = senderNameInput?.value.trim() || "";
+    const receiptFile = modal.querySelector("#meeadPaymentReceipt")?.files?.[0] || null;
     const userNotes = notesInput?.value.trim() || "";
 
     const payLabels = {
@@ -1483,6 +1493,23 @@ document.addEventListener("DOMContentLoaded", () => {
         throw new Error(data.message || "تعذر إرسال الحجز.");
       }
 
+      if (paymentMethod !== "cash" && receiptFile) {
+        const imageDataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.onerror = () => reject(new Error("تعذرت قراءة صورة السند."));
+          reader.readAsDataURL(receiptFile);
+        });
+        const proofResponse = await fetch("/.netlify/functions/payment-proof", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${auth.getToken()}` },
+          body: JSON.stringify({ action: "upload", booking_id: Number(data.booking?.id), mime_type: receiptFile.type,
+            image_base64: imageDataUrl.split(",")[1], reference_number: paymentRef, sender_name: senderName })
+        });
+        const proofData = await proofResponse.json();
+        if (!proofResponse.ok) throw new Error(`تم إنشاء الحجز رقم ${data.booking?.id || "—"} لكن تعذر إرسال السند: ${proofData.message || "احتفظ برقم الحجز وتواصل مع النشاط، ولا تنشئ حجزًا جديدًا."}`);
+      }
+
       // Show Success Confirmation View
       step1.hidden = true;
       step2.hidden = true;
@@ -1490,7 +1517,7 @@ document.addEventListener("DOMContentLoaded", () => {
       successScreen.hidden = false;
 
       modal.querySelector("#freshaSuccessDetails").innerHTML = `
-        <div style="font-size:14px;font-weight:800;color:#123c32;margin-bottom:8px;">تفاصيل الموعد المحجوز:</div>
+        <div style="font-size:14px;font-weight:800;color:#123c32;margin-bottom:8px;">ملخص طلب الحجز:</div>
         <div style="font-size:13px;line-height:1.9;color:#2b3a33;">
           <div>🏢 <strong>النشاط:</strong> ${selectedProvider.business_name}</div>
           <div>✂️ <strong>الخدمة:</strong> ${selectedService.name} (${formatPrice(selectedService)})</div>

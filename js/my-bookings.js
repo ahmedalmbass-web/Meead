@@ -305,10 +305,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       const payCard = createElement("div", "", "booking-payment-summary");
       payCard.style.cssText = "background:#fcfbf7;border:1px solid #d8bd7c;border-radius:10px;padding:12px;margin:12px 0;font-size:13px;";
 
-      const isPending = booking.status === "pending";
+      const isCashPayment = booking.customer_notes.includes("نقداً عند الحضور");
+      const proofStatus = isCashPayment ? "cash" : (booking.payment_proof_status || "not_uploaded");
+      const proofLabels = { pending: "⏳ السند بانتظار مراجعة صاحب النشاط", verified: "✅ تم التحقق من استلام المبلغ", rejected: "⚠️ رُفض السند؛ تواصل مع النشاط لإرسال إثبات صحيح", not_uploaded: "بانتظار تقديم إثبات الدفع", cash: "الدفع نقدًا عند الحضور إلى النشاط" };
+      const proofColors = { pending: "#a33c36", verified: "#28613f", rejected: "#a33c36", not_uploaded: "#8a6b25", cash: "#28613f" };
       const payHeader = createElement("div", "", "payment-summary-header");
       payHeader.style.cssText = "font-weight:bold;color:#123c32;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;";
-      payHeader.innerHTML = `<span>💳 بيانات وسداد الحجز</span><span style="font-size:12px;font-weight:bold;color:${isPending ? '#a33c36' : '#28613f'};">${isPending ? '⏳ بانتظار مراجعة وتأكيد الحوالة' : '✅ تم التحقق وتأكيد الحجز'}</span>`;
+      payHeader.innerHTML = `<span>💳 بيانات وسداد الحجز</span><span style="font-size:12px;font-weight:bold;color:${proofColors[proofStatus] || '#8a6b25'};">${proofLabels[proofStatus] || proofLabels.not_uploaded}</span>`;
 
       const payBody = createElement("div", booking.customer_notes, "payment-summary-body");
       payBody.style.cssText = "white-space:pre-line;color:#333;line-height:1.6;";

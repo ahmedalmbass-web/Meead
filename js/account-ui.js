@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const loginBtn = document.getElementById("loginBtn");
   const registerBtn = document.getElementById("registerBtn");
-  const providerEntryBtn = document.getElementById("providerEntryBtn");
+  const providerEntryBtns = document.querySelectorAll("#providerEntryBtn, .provider-entry-trigger");
   const registerRole = document.getElementById("registerRole");
   const bookingsBtn = document.getElementById("myBookingsBtn");
   const logoutBtn = document.getElementById("logoutBtn");
@@ -694,9 +694,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (registerBtn) registerBtn.hidden = loggedIn;
     if (logoutBtn) logoutBtn.hidden = !loggedIn;
 
-    if (providerEntryBtn) {
-      providerEntryBtn.hidden = loggedIn;
-    }
+    providerEntryBtns.forEach((button) => {
+      button.hidden = loggedIn;
+    });
 
     if (manageActivityBtn) {
       manageActivityBtn.hidden = !isProvider;
@@ -774,22 +774,23 @@ document.addEventListener("DOMContentLoaded", () => {
     openModal("register");
   });
 
-  providerEntryBtn?.addEventListener("click", (event) => {
+  function handleProviderEntry(event) {
     event.preventDefault();
 
     if (auth.isLoggedIn()) {
       const user = auth.getUser();
-
       if (user?.role === "provider") {
         window.location.href = "provider-dashboard.html";
       }
-
       return;
     }
 
     if (registerRole) registerRole.value = "provider";
-
     openModal("register");
+  }
+
+  providerEntryBtns.forEach((button) => {
+    button.addEventListener("click", handleProviderEntry);
   });
 
   showLoginBtn?.addEventListener("click", () => {
@@ -815,10 +816,6 @@ document.addEventListener("DOMContentLoaded", () => {
     switchMode("login");
   });
 
-  backFromReset.addEventListener("click", () => {
-    switchMode("login");
-  });
-
   forgotForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const email = forgotInput.value.trim();
@@ -830,10 +827,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const res = await auth.forgotPassword(email);
+      if (res.email_sent !== true) {
+        setStatus(
+          res.message || "إذا كان البريد مرتبطًا بحساب، فسيصلك رمز الاستعادة. إذا لم تصلك رسالة، تحقق من البريد وحاول مجددًا.",
+          "error"
+        );
+        return;
+      }
+
       pendingResetEmail = email;
       switchMode("reset");
       resetCodeInput.value = "";
-      otpFeedback.textContent = `إذا كان البريد مسجلاً، فقد أرسلنا رمزاً من 6 أرقام إلى ${email}.`;
+      otpFeedback.textContent = `أرسلنا رمزًا من 6 أرقام إلى ${email}. صالح لمدة 15 دقيقة.`;
       renderResetOtp();
       startResetCooldown(60);
       resetCodeInput.focus();
@@ -899,8 +904,14 @@ document.addEventListener("DOMContentLoaded", () => {
     resetResendButton.textContent = "جارٍ الإرسال...";
     try {
       const result = await auth.forgotPassword(pendingResetEmail);
+      if (result.email_sent !== true) {
+        otpFeedback.textContent = "تعذر إرسال رمز جديد الآن. حاول مرة أخرى بعد قليل.";
+        resetResendButton.disabled = false;
+        resetResendButton.textContent = "إعادة إرسال الرمز";
+        return;
+      }
       resetCodeInput.value = "";
-      otpFeedback.textContent = result.message || "إذا كان البريد مسجلاً، أرسلنا رمزاً جديداً.";
+      otpFeedback.textContent = "أرسلنا رمزًا جديدًا إلى بريدك الإلكتروني.";
       renderResetOtp();
       startResetCooldown(60);
     } catch (err) {
@@ -979,7 +990,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const password = document.getElementById("loginPassword").value;
 
       await auth.login(email, password);
-
       finishAuthentication();
     } catch (error) {
       if (error.code === "EMAIL_NOT_VERIFIED") {
@@ -995,7 +1005,8 @@ document.addEventListener("DOMContentLoaded", () => {
           setStatus(resendError.message || "تعذر إرسال الكود.");
         }
       } else {
-        setStatus(error.message || "تعذر تسجيل الدخول. حاول مجددًا.");
+        switchMode("login");
+        setStatus(error.message || "تعذر تسجيل الدخول. حاول مجددًا.", "error");
       }
     } finally {
       if (submitButton) submitButton.disabled = false;

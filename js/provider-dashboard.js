@@ -66,6 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const PROVIDER_API = "/.netlify/functions/provider-manage";
   const SERVICE_API = "/.netlify/functions/services";
   const BOOKING_MANAGE_API = "/.netlify/functions/booking-manage";
+  const PAYMENT_PROOF_API = "/.netlify/functions/payment-proof";
   const AVAILABILITY_API = "/.netlify/functions/availability";
 
   let providers = [];
@@ -927,6 +928,56 @@ document.addEventListener("DOMContentLoaded", () => {
 
         notesBox.append(notesHeader, notesText);
         card.appendChild(notesBox);
+      }
+
+      // إثبات التحويل: لا نعرض الصورة إلا عبر endpoint يتحقق من ملكية النشاط.
+      if (booking.payment_proof_status) {
+        const proofBox = document.createElement("div");
+        proofBox.style.cssText = "margin:10px 0;padding:12px;border:1px solid #d8bd7c;border-radius:10px;background:#fcfbf7;";
+        const proofTitle = document.createElement("strong");
+        proofTitle.textContent = `إثبات الدفع: ${booking.payment_proof_status === "verified" ? "تم التحقق" : booking.payment_proof_status === "rejected" ? "مرفوض" : "بانتظار المراجعة"}`;
+        proofBox.appendChild(proofTitle);
+        const proofMeta = document.createElement("p");
+        proofMeta.style.cssText = "margin:6px 0;font-size:12px;color:#59665f;";
+        proofMeta.textContent = `رقم العملية: ${booking.payment_reference_number || "—"} | اسم المحوّل: ${booking.payment_sender_name || "—"}`;
+        proofBox.appendChild(proofMeta);
+        const viewProofBtn = document.createElement("button");
+        viewProofBtn.type = "button";
+        viewProofBtn.textContent = "عرض صورة سند التحويل";
+        viewProofBtn.style.cssText = "border:1px solid #123c32;background:#fff;color:#123c32;border-radius:8px;padding:7px 12px;font-family:inherit;cursor:pointer;";
+        viewProofBtn.addEventListener("click", async () => {
+          viewProofBtn.disabled = true;
+          try {
+            const result = await request(`${PAYMENT_PROOF_API}?booking_id=${Number(booking.id)}`);
+            let image = proofBox.querySelector("img");
+            if (!image) { image = document.createElement("img"); image.alt = "سند تحويل العميل"; image.style.cssText = "display:block;max-width:100%;max-height:340px;margin-top:10px;border-radius:8px;border:1px solid #ddd;"; proofBox.appendChild(image); }
+            image.src = result.proof.data_url;
+          } catch (err) { providerBookingsStatus.textContent = err.message || "تعذر تحميل السند"; }
+          finally { viewProofBtn.disabled = false; }
+        });
+        proofBox.appendChild(viewProofBtn);
+        if (booking.payment_proof_status === "pending") {
+          const reviewBar = document.createElement("div");
+          reviewBar.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;";
+          const approve = document.createElement("button"); approve.type = "button"; approve.textContent = "اعتماد استلام المبلغ";
+          approve.style.cssText = "background:#28613f;color:white;border:0;border-radius:8px;padding:8px 12px;font-family:inherit;cursor:pointer;";
+          approve.addEventListener("click", async () => {
+            if (!confirm("تأكدت من وصول المبلغ إلى محفظتك فعليًا؟")) return;
+            approve.disabled = true;
+            try { const result = await request(PAYMENT_PROOF_API,{method:"POST",body:JSON.stringify({action:"review",booking_id:Number(booking.id),status:"verified"})}); providerBookingsStatus.textContent=result.message; await loadProviderBookings(); }
+            catch(err){providerBookingsStatus.textContent=err.message||"تعذر اعتماد الدفع";approve.disabled=false;}
+          });
+          const reject = document.createElement("button"); reject.type = "button"; reject.textContent = "رفض السند";
+          reject.style.cssText = "background:#fff;color:#a33c36;border:1px solid #a33c36;border-radius:8px;padding:8px 12px;font-family:inherit;cursor:pointer;";
+          reject.addEventListener("click", async () => {
+            const reason = prompt("سبب رفض السند (اختياري):") || "";
+            reject.disabled = true;
+            try { const result = await request(PAYMENT_PROOF_API,{method:"POST",body:JSON.stringify({action:"review",booking_id:Number(booking.id),status:"rejected",review_note:reason})}); providerBookingsStatus.textContent=result.message; await loadProviderBookings(); }
+            catch(err){providerBookingsStatus.textContent=err.message||"تعذر رفض السند";reject.disabled=false;}
+          });
+          reviewBar.append(approve,reject); proofBox.appendChild(reviewBar);
+        }
+        card.appendChild(proofBox);
       }
 
       // أزرار التواصل (واتساب واتصال)
