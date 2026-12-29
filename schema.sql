@@ -129,6 +129,24 @@ CREATE INDEX IF NOT EXISTS idx_bookings_customer ON bookings(customer_user_id, s
 CREATE INDEX IF NOT EXISTS idx_bookings_provider ON bookings(provider_id, appointment_date, status);
 CREATE INDEX IF NOT EXISTS idx_bookings_slot ON bookings(provider_id, appointment_date, start_time);
 
+-- إثباتات الدفع المرفوعة من العملاء (صور خاصة لا تُعرض إلا لصاحب النشاط)
+CREATE TABLE IF NOT EXISTS payment_proofs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    booking_id INTEGER NOT NULL UNIQUE REFERENCES bookings(id) ON DELETE CASCADE,
+    customer_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    provider_id INTEGER NOT NULL REFERENCES providers(id) ON DELETE CASCADE,
+    mime_type TEXT NOT NULL,
+    image_data TEXT NOT NULL,
+    reference_number TEXT,
+    sender_name TEXT,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','verified','rejected')),
+    review_note TEXT,
+    reviewed_at DATETIME,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_payment_proofs_provider_status ON payment_proofs(provider_id, status);
+
 -- 10. جدول التقييمات والمراجعات
 CREATE TABLE IF NOT EXISTS reviews (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
