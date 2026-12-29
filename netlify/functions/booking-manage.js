@@ -98,11 +98,15 @@ exports.handler = async (event) => {
                 p.id AS provider_id,
                 p.business_name,
                 u.name AS customer_name,
-                u.phone AS customer_phone
+                u.phone AS customer_phone,
+                pp.status AS payment_proof_status,
+                pp.reference_number AS payment_reference_number,
+                pp.sender_name AS payment_sender_name
               FROM bookings b
               JOIN providers p ON p.id = b.provider_id
               JOIN services s ON s.id = b.service_id
               JOIN users u ON u.id = b.customer_user_id
+              LEFT JOIN payment_proofs pp ON pp.booking_id = b.id
               WHERE p.owner_user_id = ?
               ORDER BY b.appointment_date DESC, b.start_time DESC`,
         args: [userId],
@@ -150,6 +154,12 @@ exports.handler = async (event) => {
     }
 
     const status = String(body.status || "");
+    if (status === "confirmed") {
+      const proof = (await db.execute({ sql: "SELECT status FROM payment_proofs WHERE booking_id = ? LIMIT 1", args: [bookingId] })).rows[0];
+      if (proof && proof.status !== "verified") {
+        return response(409, { message: proof.status === "rejected" ? "تم رفض سند الدفع؛ اطلب من العميل إرسال سند صحيح قبل تأكيد الموعد." : "لا يمكن تأكيد الموعد قبل مراجعة سند التحويل واعتماد استلام المبلغ." });
+      }
+    }
     const allowed = VALID_TRANSITIONS[existing.status] || [];
     if (!allowed.includes(status)) {
       return response(409, {

@@ -807,10 +807,9 @@ exports.handler = async (event) => {
 
       const email = String(parsed.body.email || "").trim().toLowerCase();
 
-      const generic = () =>
-        response(200, {
-          message: "إذا كان هذا البريد مسجلاً لدينا، فقد أرسلنا رمز استعادة كلمة المرور.",
-        });
+      const genericMessage =
+        "إذا كان هذا البريد مسجلاً لدينا، فستصلك رسالة استعادة كلمة المرور.";
+      const generic = () => response(200, { message: genericMessage });
 
       if (!isValidEmail(email)) return generic();
 
@@ -827,16 +826,30 @@ exports.handler = async (event) => {
         })
       ).rows[0];
 
+      let emailSent = false;
       if (user && user.email_verified_at) {
-        const code = await issueResetCode(db, Number(user.id));
+        const userId = Number(user.id);
+        const code = await issueResetCode(db, userId);
         try {
           await sendPasswordResetEmail(email, code);
+          emailSent = true;
         } catch (err) {
           console.error("Password reset email error:", err.message);
+          // لا نترك رمزًا صالحًا في قاعدة البيانات إذا لم تصل الرسالة.
+          await db.execute({
+            sql: "DELETE FROM password_resets WHERE user_id = ?",
+            args: [userId],
+          }).catch(() => {});
         }
       }
 
-      return generic();
+      // لا نكشف ما إذا كان البريد مسجلاً؛ نعيد حالة الإرسال للواجهة فقط.
+      return response(200, {
+        message: emailSent
+          ? genericMessage
+          : "تعذر إرسال رمز الاستعادة الآن. تحقق من البريد وحاول مرة أخرى لاحقًا.",
+        email_sent: emailSent,
+      });
     }
 
     // ───────── التحقق من رمز الاستعادة قبل الانتقال إلى تعيين كلمة المرور ─────────

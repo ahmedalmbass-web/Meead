@@ -162,6 +162,7 @@ exports.handler = async (event) => {
             r.rating AS review_rating,
             r.comment AS review_comment,
             rr.reply_text AS review_reply,
+            pp.status AS payment_proof_status,
             CASE
               WHEN r.id IS NOT NULL THEN 1
               ELSE 0
@@ -173,6 +174,7 @@ exports.handler = async (event) => {
             ON r.booking_id = b.id
            AND r.customer_user_id = b.customer_user_id
           LEFT JOIN review_replies rr ON rr.review_id = r.id
+          LEFT JOIN payment_proofs pp ON pp.booking_id = b.id
           WHERE b.customer_user_id = ?
           ORDER BY b.appointment_date DESC, b.start_time DESC
           LIMIT 150
