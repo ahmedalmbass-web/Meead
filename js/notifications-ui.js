@@ -138,6 +138,57 @@
 
       list.appendChild(item);
     });
+
+    renderNotificationsPage();
+  }
+
+  function renderNotificationsPage() {
+    const pageList = document.getElementById("notificationsPageList");
+    if (!pageList) return;
+    const count = document.getElementById("notificationsUnreadCount");
+    if (count) count.textContent = String(unreadCount);
+    const total = document.getElementById("notificationsTotalCount");
+    if (total) total.textContent = String(notifications.length);
+
+    const filter = document.getElementById("notificationsFilter")?.value || "all";
+    const visible = filter === "unread" ? notifications.filter((n) => !n.is_read) : notifications;
+    pageList.replaceChildren();
+
+    if (!visible.length) {
+      const empty = document.createElement("div");
+      empty.className = "notif-page-empty";
+      empty.innerHTML = '<div class="notif-empty-icon">✓</div><strong>لا توجد إشعارات هنا</strong><p>سنخبرك عندما يصلك تحديث جديد.</p>';
+      pageList.appendChild(empty);
+      return;
+    }
+
+    visible.forEach((n) => {
+      const item = document.createElement("article");
+      item.className = `notif-page-item${n.is_read ? "" : " unread"}`;
+      const icon = document.createElement("span");
+      icon.className = "notif-page-icon";
+      icon.textContent = n.type === "payment" ? "💳" : n.type === "booking" ? "📅" : n.type === "review" ? "⭐" : n.type === "system" ? "⚙️" : "🔔";
+      const content = document.createElement("div");
+      content.className = "notif-page-content";
+      const title = document.createElement("h3"); title.textContent = n.title || "إشعار جديد";
+      const message = document.createElement("p"); message.textContent = n.message || "";
+      const time = document.createElement("time"); time.textContent = formatTime(n.created_at);
+      content.append(title, message, time);
+      const actions = document.createElement("div"); actions.className = "notif-page-actions";
+      if (!n.is_read) {
+        const unread = document.createElement("span"); unread.className = "notif-unread-dot"; unread.title = "غير مقروء"; actions.appendChild(unread);
+      }
+      item.append(icon, content, actions);
+      item.tabIndex = 0;
+      item.setAttribute("role", "button");
+      const open = async () => {
+        if (!n.is_read) await markRead(n.id);
+        if (n.link) window.location.href = n.link;
+      };
+      item.addEventListener("click", open);
+      item.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+      pageList.appendChild(item);
+    });
   }
 
   async function fetchNotifications() {
@@ -145,12 +196,14 @@
     const wrap = document.getElementById("meeadNotifWrap");
     if (!token) {
       if (wrap) wrap.hidden = true;
+      const pageList = document.getElementById("notificationsPageList");
+      if (pageList) pageList.innerHTML = '<div class="notif-page-empty"><div class="notif-empty-icon">↗</div><strong>سجّل الدخول لعرض إشعاراتك</strong><p>الإشعارات مرتبطة بحسابك ولا يمكن عرضها دون تسجيل الدخول.</p><a href="index.html" style="display:inline-block;margin-top:12px;color:#183C32;font-weight:700">العودة لتسجيل الدخول</a></div>';
       return;
     }
     if (wrap) wrap.hidden = false;
 
     try {
-      const res = await fetch(NOTIF_API, {
+      const res = await fetch(`${NOTIF_API}?limit=100`, {
         headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
         cache: "no-store",
       });
@@ -241,11 +294,14 @@
     const btn = document.getElementById("meeadNotifBtn");
     const dropdown = document.getElementById("meeadNotifDropdown");
     const markAllBtn = document.getElementById("meeadNotifMarkAll");
+    const pageMarkAll = document.getElementById("notificationsMarkAll");
+    const pageFilter = document.getElementById("notificationsFilter");
+    if (pageMarkAll) pageMarkAll.addEventListener("click", markAllRead);
+    if (pageFilter) pageFilter.addEventListener("change", renderNotificationsPage);
 
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      dropdown.hidden = !dropdown.hidden;
-      if (!dropdown.hidden) fetchNotifications();
+      window.location.href = "notifications.html";
     });
 
     markAllBtn.addEventListener("click", (e) => {
