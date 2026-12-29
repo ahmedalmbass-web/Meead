@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#183C32">
+  <meta name="description" content="تابع تحديثات حجوزاتك ونشاطك على منصة ميعاد.">
+  <title>الإشعارات | ميعاد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/design-system.css">
+  <style>
+    :root{--color-background:#F7F6F2;--color-surface:#fff;--color-primary:#183C32;--color-primary-dark:#102B24;--color-accent:#C5A875;--color-text:#292C29;--color-muted:#85857D;--color-border:#E9E5DC}
+    *{box-sizing:border-box}body{margin:0;background:var(--color-background);color:var(--color-text);font-family:"IBM Plex Sans Arabic",sans-serif;line-height:1.7}
+    .notif-header{background:#fff;border-bottom:1px solid var(--color-border);position:sticky;top:0;z-index:20}
+    .notif-header-inner{max-width:1100px;width:92%;margin:auto;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .notif-brand{font-weight:800;color:var(--color-primary);font-size:22px;text-decoration:none}.dashboard-nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+    .notif-back{border:1px solid var(--color-border);background:#fff;color:var(--color-primary);padding:8px 13px;border-radius:9px;text-decoration:none;font-size:13px;font-weight:700}
+    .notif-wrap{width:min(900px,92%);margin:34px auto 70px}.notif-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;flex-wrap:wrap;margin-bottom:20px}
+    .notif-heading h1{margin:0;color:var(--color-primary);font-size:clamp(24px,4vw,32px)}.notif-heading p{margin:5px 0 0;color:var(--color-muted);font-size:14px}
+    .notif-stats{display:flex;gap:10px;flex-wrap:wrap}.notif-stat{background:#fff;border:1px solid var(--color-border);border-radius:12px;padding:9px 14px;font-size:12px;color:var(--color-muted)}.notif-stat strong{color:var(--color-primary);font-size:17px;margin-inline-start:5px}
+    .notif-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--color-border);border-radius:14px 14px 0 0;padding:13px 16px}
+    .notif-toolbar select{font:inherit;border:1px solid var(--color-border);border-radius:9px;padding:8px 12px;background:#fff;color:var(--color-text)}
+    .notif-mark-all{border:0;border-radius:9px;background:var(--color-primary);color:#fff;padding:9px 13px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.notif-mark-all:disabled{opacity:.5;cursor:not-allowed}
+    #notificationsPageList{background:#fff;border:1px solid var(--color-border);border-top:0;border-radius:0 0 14px 14px;overflow:hidden}
+    .notif-page-item{display:flex;align-items:flex-start;gap:13px;padding:17px 18px;border-bottom:1px solid var(--color-border);cursor:pointer;transition:background .15s}.notif-page-item:last-child{border-bottom:0}.notif-page-item:hover{background:#faf9f5}.notif-page-item.unread{background:#fcfbf7}
+    .notif-page-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:#f2f0e9;font-size:19px}.notif-page-content{min-width:0;flex:1}.notif-page-content h3{margin:0 0 3px;color:var(--color-primary);font-size:14px}.notif-page-content p{margin:0;color:#62665f;font-size:13px;overflow-wrap:anywhere}.notif-page-content time{display:block;margin-top:7px;color:var(--color-muted);font-size:11px}.notif-page-actions{width:12px;display:flex;justify-content:center;padding-top:7px}.notif-unread-dot{width:8px;height:8px;border-radius:50%;background:var(--color-accent)}
+    .notif-page-empty{padding:55px 20px;text-align:center;color:var(--color-muted)}.notif-empty-icon{margin:0 auto 12px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#edf4ef;color:var(--color-primary);font-size:22px}.notif-page-empty strong{display:block;color:var(--color-primary)}.notif-page-empty p{margin:5px 0 0;font-size:13px}
+    .notif-footnote{margin-top:12px;color:var(--color-muted);font-size:11px}
+    @media(max-width:560px){.notif-wrap{margin-top:22px}.notif-page-item{padding:14px 12px;gap:10px}.notif-page-icon{width:36px;height:36px;flex-basis:36px}.notif-toolbar{align-items:stretch}.notif-toolbar select,.notif-mark-all{flex:1}}
+  </style>
+</head>
+<body>
+  <header class="notif-header">
+    <div class="notif-header-inner">
+      <a class="notif-brand" href="index.html">ميعاد</a>
+      <nav class="dashboard-nav" aria-label="التنقل">
+        <a class="notif-back" href="index.html">الصفحة الرئيسية</a>
+      </nav>
+    </div>
+  </header>
+  <main class="notif-wrap">
+    <div class="notif-heading">
+      <div><h1>الإشعارات</h1><p>كل التحديثات والتنبيهات الخاصة بحسابك في مكان واحد.</p></div>
+      <div class="notif-stats">
+        <div class="notif-stat">الإجمالي <strong id="notificationsTotalCount">0</strong></div>
+        <div class="notif-stat">غير مقروء <strong id="notificationsUnreadCount">0</strong></div>
+      </div>
+    </div>
+    <section aria-label="قائمة الإشعارات">
+      <div class="notif-toolbar">
+        <select id="notificationsFilter" aria-label="تصفية الإشعارات"><option value="all">كل الإشعارات</option><option value="unread">غير المقروءة فقط</option></select>
+        <button id="notificationsMarkAll" class="notif-mark-all" type="button">تحديد الكل كمقروء</button>
+      </div>
+      <div id="notificationsPageList" aria-live="polite"><div class="notif-page-empty">جارٍ تحميل الإشعارات...</div></div>
+    </section>
+    <p class="notif-footnote">تظهر هنا الإشعارات المرتبطة بحسابك فقط. اضغط على أي إشعار لفتح الصفحة المرتبطة به.</p>
+  </main>
+  <script src="js/auth.js" defer></script>
+  <script src="js/notifications-ui.js" defer></script>
+</body>
+</html>
