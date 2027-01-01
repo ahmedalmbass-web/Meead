@@ -665,6 +665,7 @@
     }
   </style>
   <link rel="stylesheet" href="css/meead-refinement.css">
+  <link rel="stylesheet" href="css/marketplace.css">
 </head>
 
 <body>
@@ -675,7 +676,7 @@
 
   <nav class="dashboard-nav">
     <a href="index.html">الرئيسية</a>
-    <a href="index.html#bookings" id="myBookingsBtn" hidden>حجوزاتي</a>
+    <a href="my-bookings.html" id="myBookingsBtn" hidden>حجوزاتي</a>
     <button type="button" id="loginBtn">تسجيل الدخول</button>
     <button type="button" id="registerBtn">إنشاء حساب</button>
     <button type="button" id="logoutBtn" hidden>تسجيل الخروج</button>
@@ -757,12 +758,31 @@
       <button type="button" class="tab-btn active" data-target="providerBookings">📋 إدارة الحجوزات</button>
       <button type="button" class="tab-btn" data-target="tabProfileSection">🏢 بيانات النشاط ورابط البايو</button>
       <button type="button" class="tab-btn" data-target="serviceManagement">✂️ الخدمات والأسعار</button>
+      <button type="button" class="tab-btn" data-target="providerProductsSection">🛍️ منتجات السوق</button>
       <button type="button" class="tab-btn" data-target="galleryTabSection">🖼️ معرض صور النشاط</button>
       <button type="button" class="tab-btn" data-target="availabilityManagement">🕒 ساعات العمل والإجازات</button>
       <button type="button" class="tab-btn" data-target="providerCustomersSection">👥 عملائي</button>
       <button type="button" class="tab-btn" data-target="providerReviewsSection">⭐ التقييمات والردود</button>
       <button type="button" class="tab-btn" data-target="paymentManagement">💳 حسابات وطرق الدفع (اليمن)</button>
     </nav>
+
+    <section id="providerProductsSection" class="dashboard-card provider-tab-content" style="display:none;">
+      <h2>منتجات السوق</h2>
+      <p>أضف منتجات متجرك لتظهر في سوق ميعاد. تأكد من دقة السعر والصورة والوصف قبل النشر.</p>
+      <form id="marketProductForm" class="market-product-form">
+        <label>اسم المنتج<input name="name" required minlength="2" maxlength="150" placeholder="مثال: ساعة يد"></label>
+        <label>التصنيف<select name="category" required><option value="">اختر التصنيف</option><option>إلكترونيات</option><option>أزياء وإكسسوارات</option><option>منزل ومطبخ</option><option>جمال وعناية</option><option>أخرى</option></select></label>
+        <label>السعر<input name="price" type="number" min="0" step="0.01" required></label>
+        <label>العملة<select name="currency"><option value="YER">ريال يمني</option><option value="USD">دولار أمريكي</option></select></label>
+        <label>المدينة<input name="city" maxlength="80" placeholder="إب"></label>
+        <label>رابط صورة المنتج (HTTPS)<input name="image_url" type="url" placeholder="https://..."></label>
+        <label class="market-product-wide">وصف المنتج<textarea name="description" rows="3" maxlength="2500" placeholder="اكتب تفاصيل المنتج..."></textarea></label>
+        <label class="market-product-check"><input name="is_negotiable" type="checkbox"> السعر قابل للتفاوض</label>
+        <button type="submit" class="btn btn-primary">نشر المنتج في السوق</button>
+      </form>
+      <p id="marketProductStatus" role="status" aria-live="polite"></p>
+      <p class="market-orders-shortcut"><a href="market-orders.html">عرض وإدارة طلبات شراء المنتجات ←</a></p>
+    </section>
 
     <!-- تبويب 1: الحجوزات الواردة وإشعارات الدفع -->
     <section id="providerBookings" class="dashboard-card provider-tab-content">
@@ -1198,6 +1218,7 @@
 <script src="js/provider-dashboard.js" defer></script>
 <script src="js/provider-gallery.js" defer></script>
 <script src="js/provider-ext.js" defer></script>
+<script src="js/provider-products.js" defer></script>
 
 </body>
 </html>

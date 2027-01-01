@@ -120,3 +120,40 @@ CREATE TABLE IF NOT EXISTS provider_customer_notes (
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(provider_id, customer_user_id)
 );
+
+
+-- Phase 2 marketplace additions: product favorites and purchase requests.
+CREATE TABLE IF NOT EXISTS marketplace_products (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  provider_id INTEGER NOT NULL REFERENCES providers(id) ON DELETE CASCADE,
+  name TEXT NOT NULL, description TEXT, category TEXT NOT NULL,
+  price REAL NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'YER' CHECK(currency IN ('YER','USD')),
+  is_negotiable INTEGER NOT NULL DEFAULT 0, condition_label TEXT NOT NULL DEFAULT 'جديد',
+  image_url TEXT, city TEXT, views_count INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','published','rejected','archived')),
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_market_products_status_created ON marketplace_products(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_market_products_provider ON marketplace_products(provider_id, status);
+CREATE TABLE IF NOT EXISTS marketplace_product_favorites (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  product_id INTEGER NOT NULL REFERENCES marketplace_products(id) ON DELETE CASCADE,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE(user_id, product_id)
+);
+CREATE INDEX IF NOT EXISTS idx_market_product_favorites_user ON marketplace_product_favorites(user_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS marketplace_orders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  product_id INTEGER NOT NULL REFERENCES marketplace_products(id) ON DELETE RESTRICT,
+  provider_id INTEGER NOT NULL REFERENCES providers(id) ON DELETE RESTRICT,
+  customer_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  product_name TEXT NOT NULL, unit_price REAL NOT NULL,
+  currency TEXT NOT NULL CHECK(currency IN ('YER','USD')),
+  quantity INTEGER NOT NULL CHECK(quantity BETWEEN 1 AND 99), total_price REAL NOT NULL,
+  buyer_name TEXT NOT NULL, buyer_phone TEXT NOT NULL, delivery_address TEXT NOT NULL, notes TEXT,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','accepted','rejected','completed','cancelled')) ,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_market_orders_customer ON marketplace_orders(customer_user_id, id DESC);
+CREATE INDEX IF NOT EXISTS idx_market_orders_provider ON marketplace_orders(provider_id, status, id DESC);

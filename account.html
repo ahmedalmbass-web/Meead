@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#183C32">
+  <meta name="description" content="إدارة بيانات حسابك وأمانك في منصة ميعاد.">
+  <title>حسابي | ميعاد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/meead-refinement.css">
+  <link rel="stylesheet" href="css/account-center.css">
+</head>
+<body class="account-center-page">
+  <header class="ac-header">
+    <a class="ac-brand" href="index.html"><span>م</span><b>ميعاد</b></a>
+    <a href="index.html" class="ac-back">العودة للرئيسية <span aria-hidden="true">←</span></a>
+  </header>
+  <main class="ac-main">
+    <section class="ac-intro"><span class="ac-eyebrow">مساحتك في ميعاد</span><h1>إعدادات الحساب</h1><p>تحكم في بياناتك الأساسية وتأكد من سلامة حسابك.</p></section>
+    <div id="acStatus" class="ac-status" role="status" aria-live="polite">جارٍ تحميل بيانات الحساب...</div>
+    <section id="acContent" hidden>
+      <article class="ac-identity-card">
+        <div class="ac-avatar" id="acAvatar">م</div>
+        <div class="ac-identity-copy"><h2 id="acName">—</h2><p id="acRole">حساب ميعاد</p><div class="ac-id-line"><span>معرّف الحساب</span><code id="acAccountId">MYD-00000000</code><button type="button" id="acCopyId">نسخ</button></div></div>
+        <span class="ac-state" id="acAccountState">نشط</span>
+      </article>
+      <div class="ac-grid">
+        <section class="ac-card"><div class="ac-card-heading"><div><span class="ac-card-kicker">المعلومات الأساسية</span><h2>بياناتك الشخصية</h2></div><span class="ac-heading-icon">♙</span></div>
+          <form id="acProfileForm" class="ac-form">
+            <label>الاسم الكامل<input id="acProfileName" name="name" minlength="2" maxlength="100" autocomplete="name" required></label>
+            <label>رقم الهاتف اليمني<input id="acProfilePhone" name="phone" type="tel" inputmode="numeric" pattern="7[0-9]{8}" maxlength="9" autocomplete="tel-national" required><small>9 أرقام ويبدأ بالرقم 7.</small></label>
+            <label>البريد الإلكتروني<input id="acProfileEmail" name="email" type="email" autocomplete="email" required></label>
+            <p class="ac-note" id="acEmailNote">تغيير البريد الإلكتروني هنا لا يعني تأكيد البريد الجديد.</p>
+            <button class="ac-primary" type="submit" id="acProfileSave">حفظ التغييرات</button>
+            <p class="ac-form-message" id="acProfileMessage" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+        <section class="ac-card"><div class="ac-card-heading"><div><span class="ac-card-kicker">حماية الدخول</span><h2>تغيير كلمة المرور</h2></div><span class="ac-heading-icon">⌑</span></div>
+          <form id="acPasswordForm" class="ac-form">
+            <label>كلمة المرور الحالية<input id="acCurrentPassword" type="password" autocomplete="current-password" required></label>
+            <label>كلمة المرور الجديدة<input id="acNewPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required><small>8 أحرف على الأقل.</small></label>
+            <label>تأكيد كلمة المرور<input id="acConfirmPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></label>
+            <button class="ac-primary" type="submit" id="acPasswordSave">تحديث كلمة المرور</button>
+            <p class="ac-form-message" id="acPasswordMessage" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+      </div>
+      <section class="ac-card ac-security-card"><div class="ac-card-heading"><div><span class="ac-card-kicker">حالة الحساب</span><h2>معلومات الأمان</h2></div><span class="ac-heading-icon">✓</span></div>
+        <div class="ac-security-list"><div><span>حالة البريد الإلكتروني</span><strong id="acEmailVerified">—</strong></div><div><span>حالة الحساب</span><strong id="acActiveState">—</strong></div><div><span>نوع الحساب</span><strong id="acRoleDetail">—</strong></div><div><span>تاريخ إنشاء الحساب</span><strong id="acCreatedAt">—</strong></div></div>
+        <p class="ac-note">لا تشارك كلمة المرور أو رمز التحقق مع أي شخص. ستظل إدارة توثيق الهوية والجلسات المتقدمة ضمن تطويرات الأمان اللاحقة.</p>
+      </section>
+      <section class="ac-actions"><a href="my-bookings.html">حجوزاتي</a><a href="market-orders.html">طلباتي في السوق</a><a href="support.html">الشكاوى والدعم</a><a href="provider-dashboard.html" id="acProviderLink" hidden>لوحة نشاطي</a><button type="button" id="acLogout">تسجيل الخروج</button></section>
+    </section>
+  </main>
+  <script src="js/auth.js" defer></script>
+  <script src="js/account-center.js" defer></script>
+</body>
+</html>

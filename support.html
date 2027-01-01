@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#183C32"><meta name="description" content="مركز الشكاوى والدعم الفني في منصة ميعاد."><title>الدعم والشكاوى | ميعاد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/design-system.css"><link rel="stylesheet" href="css/meead-refinement.css"><link rel="stylesheet" href="css/support.css">
+</head>
+<body class="support-page">
+<header class="sp-header"><a class="sp-brand" href="index.html"><span>م</span><b>ميعاد</b></a><a href="account.html">حسابي ←</a></header>
+<main class="sp-main"><div class="sp-intro"><span>نحن هنا لمساعدتك</span><h1>مركز الشكاوى والدعم</h1><p>أرسل استفسارك أو شكواك، وتابع الردود وحالة المعالجة من مكان واحد.</p></div>
+<div id="spNotice" class="sp-notice" role="status" aria-live="polite">جارٍ التحقق من حسابك...</div>
+<section id="spApp" hidden>
+<div class="sp-layout"><aside class="sp-panel"><div class="sp-panel-head"><h2>طلباتي</h2><button id="spNewBtn" class="sp-primary" type="button">+ طلب جديد</button></div><div id="spTicketList" class="sp-ticket-list"></div></aside>
+<section class="sp-panel sp-conversation"><div id="spWelcome" class="sp-empty"><div>✉</div><h2>كيف نقدر نساعدك؟</h2><p>اختر تذكرة من القائمة أو أنشئ طلب دعم جديد.</p></div>
+<form id="spCreateForm" class="sp-create" hidden><h2>إرسال طلب جديد</h2><label>عنوان الطلب<input id="spSubject" maxlength="120" required minlength="4" placeholder="مثال: مشكلة في تأكيد الحجز"></label><label>نوع الطلب<select id="spCategory"><option value="general">استفسار عام</option><option value="booking">حجز موعد</option><option value="payment">الدفع والتحويل</option><option value="market">طلبات السوق</option><option value="account">الحساب وتسجيل الدخول</option><option value="provider">النشاط التجاري</option><option value="technical">مشكلة تقنية</option><option value="complaint">شكوى</option></select></label><label>التفاصيل<textarea id="spMessage" rows="5" maxlength="4000" required minlength="5" placeholder="اشرح المشكلة أو الاستفسار بالتفصيل..."></textarea></label><label>صورة توضيحية (اختياري)<input id="spAttachment" type="file" accept="image/png,image/jpeg,image/webp"><small>PNG أو JPG أو WebP، بحد أقصى 500KB.</small></label><div class="sp-actions"><button class="sp-primary" type="submit">إرسال الطلب</button><button class="sp-secondary" id="spCancelCreate" type="button">إلغاء</button></div><p id="spCreateMsg" class="sp-message" role="status"></p></form>
+<div id="spThread" hidden><div class="sp-thread-head"><div><span id="spCode"></span><h2 id="spTitle"></h2><p id="spMeta"></p></div><span id="spStatus" class="sp-status"></span></div><div id="spMessages" class="sp-messages"></div><form id="spReplyForm" class="sp-reply"><textarea id="spReplyText" rows="3" maxlength="4000" placeholder="اكتب ردك هنا..."></textarea><div class="sp-reply-bottom"><label class="sp-file">إرفاق صورة<input id="spReplyAttachment" type="file" accept="image/png,image/jpeg,image/webp"></label><button class="sp-primary" type="submit">إرسال الرد</button></div><p id="spReplyMsg" class="sp-message" role="status"></p></form></div>
+</section></div></section></main>
+<script src="js/auth.js" defer></script><script src="js/support-center.js" defer></script>
+</body></html>

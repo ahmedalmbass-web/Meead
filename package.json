@@ -1,4 +1,3 @@
-
 {
   "name": "meead",
   "version": "1.0.0",
@@ -12,5 +11,8 @@
     "@netlify/blobs": "^8.1.0",
     "bcryptjs": "^3.0.2",
     "jsonwebtoken": "^9.0.2"
+  },
+  "scripts": {
+    "check": "node scripts/check-project.js"
   }
 }
