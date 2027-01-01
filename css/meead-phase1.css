@@ -1,0 +1,55 @@
+/* Meead Phase 1 — mobile discovery shell; preserves the established emerald / gold identity. */
+.mee-bottom-nav{display:none}
+@media(max-width:760px){
+  body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+  .mee-bottom-nav{position:fixed;z-index:120;inset:auto 0 0;display:grid;grid-template-columns:1fr 1fr 1.12fr 1fr 1fr;align-items:end;gap:2px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e4e8e1;box-shadow:0 -8px 28px rgba(18,45,34,.08);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .mee-bottom-link{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-decoration:none;color:#778078;font-size:10px;font-weight:600;border-radius:10px;transition:color .18s ease,background .18s ease}
+  .mee-bottom-link .mee-bottom-icon{height:25px;display:grid;place-items:center;font-family:Arial,sans-serif;font-size:23px;line-height:1;color:#778078}
+  .mee-bottom-link.is-active{color:#173f35;background:#eef4ef}
+  .mee-bottom-link.is-active .mee-bottom-icon{color:#173f35}
+  .mee-bottom-search{justify-self:center;align-self:start;margin-top:-22px;width:56px;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:4px solid #fff;border-radius:19px;background:#173f35;color:#fff;text-decoration:none;box-shadow:0 5px 16px rgba(23,63,53,.24)}
+  .mee-bottom-search span{font:30px/27px Arial,sans-serif}
+  .mee-bottom-search small{font-size:9px;font-weight:700;line-height:13px}
+  .site-footer{padding-bottom:24px!important}
+  .hero{scroll-margin-top:70px}
+  #categories,#providers,#how,#faq{scroll-margin-top:78px}
+}
+@media(min-width:761px){.mee-bottom-nav{display:none!important}}
+@media(prefers-reduced-motion:reduce){.mee-bottom-link{transition:none}}
+
+
+/* Phase 1 account identity — existing Meead palette only. */
+.mee-account-summary{display:flex;align-items:center;gap:13px;margin:16px 0;padding:15px;border:1px solid #e5e2d6;border-radius:16px;background:#faf8f2;text-align:right}
+.mee-account-avatar{flex:0 0 48px;width:48px;height:48px;display:grid;place-items:center;border-radius:15px;background:#173f35;color:#d8bd7c;font-size:22px;font-weight:800}
+.mee-account-identity{display:flex;min-width:0;flex-direction:column;gap:4px}
+.mee-account-identity strong{color:#173f35;font-size:15px}
+.mee-account-identity>span{color:#75817b;font-size:12px}
+.mee-account-id-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px}
+.mee-account-id-row code{direction:ltr;color:#173f35;font-size:12px;font-weight:700;letter-spacing:.4px}
+.mee-account-id-row button{border:0;background:transparent;color:#9a793c;font:700 11px inherit;cursor:pointer;padding:3px 0}
+@media(max-width:760px){.mee-bottom-link{font-size:10px}.mee-bottom-search{width:60px;height:60px;border-radius:20px}.mee-bottom-search small{font-size:9px}}
+
+/* Phase 1 — personalized home greeting and real notification destination. */
+.mee-home-welcome{background:#fff;border-bottom:1px solid #e9e5dc}
+.mee-home-welcome-inner{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.mee-home-profile{display:flex;align-items:center;gap:12px;min-width:0;padding:8px 0;border:0;background:transparent;color:inherit;text-align:right;cursor:pointer;font-family:inherit}
+.mee-home-avatar{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:15px;background:#183c32;color:#c5a875;font-size:20px;font-weight:800}
+.mee-home-greeting{display:flex;flex-direction:column;min-width:0;line-height:1.5}
+.mee-home-greeting small{color:#85857d;font-size:11px;font-weight:600}
+.mee-home-greeting strong{color:#183c32;font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(65vw,420px)}
+.mee-home-notifications{position:relative;width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border:1px solid #e9e5dc;border-radius:14px;background:#f7f6f2;color:#183c32;font-size:25px;text-decoration:none}
+.mee-home-notifications i{position:absolute;top:7px;right:7px;width:9px;height:9px;border:2px solid #fff;border-radius:50%;background:#b7473d}
+.mee-home-notifications i[hidden]{display:none}
+@media(max-width:760px){.mee-home-welcome-inner{min-height:68px}.mee-home-avatar{width:42px;height:42px;flex-basis:42px}.mee-home-greeting strong{font-size:14px}}
+
+/* Phase 1 — clearer discovery feedback and accessible search empty state. */
+.mee-search-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:9px;padding:30px 20px;border:1px solid #e9e5dc;border-radius:16px;background:#fff;text-align:center}
+.mee-search-empty strong{color:#183c32;font-size:17px}
+.mee-search-empty p{max-width:520px;margin:0 0 8px;color:#75817b;font-size:13px;line-height:1.9}
+.mee-search-empty .btn{min-height:42px}
+#searchResults[aria-busy="true"]{cursor:progress}
+@media(max-width:650px){
+  .nav-links.open{padding:8px 12px 12px;background:#fff;border:1px solid #e9e5dc;border-radius:0 0 14px 14px;box-shadow:0 14px 25px rgba(16,43,36,.08)}
+  .nav-links.open a{min-height:43px;display:flex;align-items:center}
+  .mee-search-empty{padding:24px 15px}
+}
