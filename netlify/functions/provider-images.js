@@ -13,9 +13,7 @@ const API_PATH = "/.netlify/functions/provider-images";
 const OWNER_COLUMN = "owner_user_id";
 
 const baseHeaders = {
-  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
 
 const jsonHeaders = {

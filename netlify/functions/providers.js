@@ -15,9 +15,6 @@ const headers = {
   // اختلاف التخزين حسب معاملات البحث
   "Netlify-Vary": "query=q|category|categories|city|sort",
 
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
 };
 function response(statusCode, data) {
   return {

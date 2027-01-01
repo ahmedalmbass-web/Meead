@@ -8,9 +8,6 @@ const { logAdminAction, createNotification } = require("../lib/notify");
 const headers = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
 
 function response(statusCode, data) {
@@ -266,6 +263,13 @@ exports.handler = async (event) => {
       }
 
       if (action === "delete") {
+        const linkedOrders = await db.execute({
+          sql: "SELECT COUNT(*) AS total FROM marketplace_orders WHERE provider_id = ?",
+          args: [providerId],
+        });
+        if (Number(linkedOrders.rows[0]?.total || 0) > 0) {
+          return response(409, { message: "لا يمكن حذف هذا النشاط نهائيًا لوجود طلبات شراء مرتبطة به. أوقف نشر النشاط بدلًا من حذف سجل الطلبات." });
+        }
         const tx = await db.transaction("write");
         try {
           await tx.execute({ sql: "DELETE FROM reviews WHERE provider_id = ?", args: [providerId] });

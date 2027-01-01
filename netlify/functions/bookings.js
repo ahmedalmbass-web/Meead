@@ -8,9 +8,6 @@ const { createNotification, notifyAdmins, recordBookingHistory } = require("../l
 const headers = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
 
 // أقصى عدد طلبات حجز معلّقة (بانتظار رد صاحب النشاط) للزبون الواحد

@@ -20,9 +20,6 @@ const { logAdminAction } = require("../lib/notify");
 const headers = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
 const SOCIAL_PROVIDERS = ["google", "apple"];
@@ -88,15 +85,26 @@ function passwordTooLong(password) {
   return Buffer.byteLength(password, "utf8") > 72;
 }
 
+function accountIdFor(userId) {
+  const id = Number(userId);
+  if (!Number.isSafeInteger(id) || id <= 0) return null;
+  // users.id is the database primary key, so this value is stable and unique.
+  return `MYD-${String(id).padStart(8, "0")}`;
+}
+
 function publicUser(row) {
+  const id = Number(row.id);
   return {
-    id: Number(row.id),
+    id,
+    account_id: accountIdFor(id),
     name: row.name,
     email: row.email,
     phone: row.phone,
     role: row.role,
     avatar_url: row.avatar_url || null,
     is_active: row.is_active !== undefined ? Number(row.is_active) : 1,
+    email_verified: Boolean(row.email_verified_at),
+    created_at: row.created_at || null,
   };
 }
 
@@ -774,7 +782,7 @@ exports.handler = async (event) => {
       }
 
       const result = await db.execute({
-        sql: `SELECT id, name, email, phone, role, email_verified_at, is_active, avatar_url
+        sql: `SELECT id, name, email, phone, role, email_verified_at, is_active, avatar_url, created_at
               FROM users WHERE id = ? LIMIT 1`,
         args: [Number(payload.sub)],
       });
@@ -1039,7 +1047,7 @@ exports.handler = async (event) => {
 
       const updated = (
         await db.execute({
-          sql: "SELECT id, name, email, phone, role, avatar_url, is_active FROM users WHERE id = ? LIMIT 1",
+          sql: "SELECT id, name, email, phone, role, avatar_url, is_active, email_verified_at, created_at FROM users WHERE id = ? LIMIT 1",
           args: [userId],
         })
       ).rows[0];

@@ -7,9 +7,6 @@ const { ensureSchema } = require("../lib/schema-ensure");
 const headers = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
 const json = (statusCode, data) => ({ statusCode, headers, body: JSON.stringify(data) });
 const positive = (v) => Number.isSafeInteger(Number(v)) && Number(v) > 0 ? Number(v) : null;

@@ -8,9 +8,6 @@ const { logAdminAction, createNotification } = require("../lib/notify");
 const headers = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
 
 function response(statusCode, data) {
@@ -237,6 +234,16 @@ exports.handler = async (event) => {
       if (action === "delete") {
         if (targetId === adminId) {
           return response(400, { message: "لا يمكنك حذف حسابك الحالي" });
+        }
+        // Keep marketplace order records intact: their foreign keys intentionally restrict deletion.
+        const marketOrders = await db.execute({
+          sql: `SELECT COUNT(*) AS total FROM marketplace_orders
+                WHERE customer_user_id = ?
+                   OR provider_id IN (SELECT id FROM providers WHERE owner_user_id = ?)`,
+          args: [targetId, targetId],
+        });
+        if (Number(marketOrders.rows[0]?.total || 0) > 0) {
+          return response(409, { message: "لا يمكن حذف هذا الحساب نهائيًا لارتباطه بطلبات شراء في السوق. يمكنك تعطيل الحساب بدلًا من حذف سجل الطلبات." });
         }
         const tx = await db.transaction("write");
         try {
