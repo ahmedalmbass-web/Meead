@@ -65,6 +65,9 @@ document.addEventListener("DOMContentLoaded", () => {
   results.id = "searchResults";
   results.className = "container";
   results.style.cssText = "display:none;padding:30px 0 55px;scroll-margin-top:100px;";
+  results.setAttribute("aria-live", "polite");
+  results.setAttribute("aria-atomic", "true");
+  results.setAttribute("aria-busy", "false");
   categoriesSection.insertAdjacentElement("afterend", results);
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -621,6 +624,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderResults(items, query, locationQuery, errorMessage = "") {
     results.style.display = "block";
+    results.setAttribute("aria-busy", "false");
     results.replaceChildren();
 
     // Results Header
@@ -687,11 +691,20 @@ document.addEventListener("DOMContentLoaded", () => {
     grid.className = "fresha-provider-grid";
 
     if (!items.length) {
-      grid.appendChild(element(
-        "p",
-        "لم نجد أنشطة مطابقة لبحثك. جرّب البحث عن تصنيف آخر أو مدينة مختلفة.",
-        "grid-column:1/-1;background:#fff;padding:26px;border-radius:16px;color:#75817b;text-align:center;border:1px solid #e9e8df;"
-      ));
+      const empty = document.createElement("div");
+      empty.className = "mee-search-empty";
+      const emptyTitle = element("strong", "ما لقينا نتائج مطابقة حتى الآن");
+      const emptyText = element("p", "جرّب اسم خدمة أقصر، أو غيّر المدينة أو التصنيف. وقد تظهر خيارات أكثر مع انضمام أنشطة جديدة إلى ميعاد.");
+      const reset = element("button", "عرض كل الأنشطة");
+      reset.type = "button";
+      reset.className = "btn btn-outline";
+      reset.addEventListener("click", () => {
+        searchInput.value = "";
+        if (locationInput) locationInput.value = "";
+        searchProviders("", "");
+      });
+      empty.append(emptyTitle, emptyText, reset);
+      grid.appendChild(empty);
     }
 
     items.forEach((provider) => {
@@ -742,7 +755,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const locationEl = document.createElement("div");
       locationEl.className = "fresha-card-location";
-      locationEl.innerHTML = `<span>📍</span> <span>${provider.city || "اليمن"}${provider.address ? ` • ${provider.address}` : ""}</span>`;
+      const locationIcon = document.createElement("span");
+      locationIcon.textContent = "📍";
+      const locationText = document.createElement("span");
+      locationText.textContent = `${provider.city || "اليمن"}${provider.address ? ` • ${provider.address}` : ""}`;
+      locationEl.replaceChildren(locationIcon, document.createTextNode(" "), locationText);
       body.appendChild(locationEl);
 
       // Rating stars & review count
@@ -866,6 +883,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const requestId = ++searchRequestId;
 
     results.style.display = "block";
+    results.setAttribute("aria-busy", "true");
     const skeletonGrid = document.createElement("div");
     skeletonGrid.className = "fresha-provider-grid";
     for (let i = 0; i < 3; i++) {
@@ -880,6 +898,7 @@ document.addEventListener("DOMContentLoaded", () => {
       skeletonGrid.appendChild(sk);
     }
     results.replaceChildren(skeletonGrid);
+    results.setAttribute("aria-label", "جارٍ تحميل نتائج البحث");
 
     try {
       const categoryFilters = {
@@ -931,10 +950,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }).catch(() => {});
       }
 
+      results.setAttribute("aria-label", "نتائج البحث عن الأنشطة");
       renderResults(providers, q, loc);
     } catch (error) {
       if (requestId !== searchRequestId) return;
       console.error("Meead search error:", error);
+      results.setAttribute("aria-label", "تعذر تحميل نتائج البحث");
       renderResults([], q, loc, error.message || "تعذر الاتصال بخدمة البحث.");
     }
   }

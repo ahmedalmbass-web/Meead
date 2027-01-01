@@ -15,7 +15,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const user = auth.getUser();
   const avatarHolder = document.getElementById("custAvatarHolder");
   if (avatarHolder && user?.avatar_url) {
-    avatarHolder.innerHTML = `<img src="${user.avatar_url}" alt="Avatar" style="width:42px;height:42px;border-radius:50%;object-fit:cover;">`;
+    const avatarUrl = String(user.avatar_url || "");
+    if (/^https:\/\//i.test(avatarUrl)) {
+      const avatar = document.createElement("img");
+      avatar.src = avatarUrl;
+      avatar.alt = "الصورة الشخصية";
+      avatar.referrerPolicy = "no-referrer";
+      avatar.style.cssText = "width:42px;height:42px;border-radius:50%;object-fit:cover;";
+      avatarHolder.replaceChildren(avatar);
+    }
   }
   document.getElementById("custLogoutBtn")?.addEventListener("click", () => {
     auth.logout();

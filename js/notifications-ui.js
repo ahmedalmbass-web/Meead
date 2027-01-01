@@ -5,6 +5,7 @@
   let pollTimer = null;
   let notifications = [];
   let unreadCount = 0;
+  let hasLoadedNotifications = false;
 
   function getToken() {
     if (window.MeeadAuth && typeof window.MeeadAuth.getToken === "function") {
@@ -207,10 +208,14 @@
         headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
         cache: "no-store",
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        if (!hasLoadedNotifications) showNotificationsLoadError();
+        return;
+      }
       const data = await res.json();
       unreadCount = Number(data.unread_count || 0);
       notifications = Array.isArray(data.notifications) ? data.notifications : [];
+      hasLoadedNotifications = true;
       renderDropdown();
 
       // Update any page-specific notification badge/panel if present
@@ -220,19 +225,41 @@
         })
       );
     } catch {
-      // ignore transient network errors during polling
+      // Keep previously loaded data during polling; show an error on first load.
+      if (!hasLoadedNotifications) showNotificationsLoadError();
     }
+  }
+
+  function showNotificationsLoadError() {
+    const pageList = document.getElementById("notificationsPageList");
+    if (!pageList || hasLoadedNotifications) return;
+    pageList.replaceChildren();
+    const box = document.createElement("div");
+    box.className = "notif-page-empty";
+    const title = document.createElement("strong");
+    title.textContent = "تعذر تحميل الإشعارات";
+    const message = document.createElement("p");
+    message.textContent = "تحقق من اتصالك بالإنترنت ثم أعد المحاولة.";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "notif-mark-all";
+    retry.style.marginTop = "14px";
+    retry.textContent = "إعادة المحاولة";
+    retry.addEventListener("click", fetchNotifications);
+    box.append(title, message, retry);
+    pageList.appendChild(box);
   }
 
   async function markRead(id) {
     const token = getToken();
     if (!token) return;
     try {
-      await fetch(`${NOTIF_API}?action=mark-read`, {
+      const response = await fetch(`${NOTIF_API}?action=mark-read`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ id }),
       });
+      if (!response.ok) throw new Error("تعذر تحديث حالة الإشعار.");
       notifications = notifications.map((n) => (n.id === id ? { ...n, is_read: true } : n));
       unreadCount = notifications.filter((n) => !n.is_read).length;
       renderDropdown();
@@ -241,18 +268,21 @@
           detail: { unread_count: unreadCount, notifications },
         })
       );
-    } catch {}
+    } catch (error) {
+      showToast("تعذر تحديث الإشعار", error.message || "حاول مرة أخرى.");
+    }
   }
 
   async function markAllRead() {
     const token = getToken();
     if (!token) return;
     try {
-      await fetch(`${NOTIF_API}?action=mark-all-read`, {
+      const response = await fetch(`${NOTIF_API}?action=mark-all-read`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({}),
       });
+      if (!response.ok) throw new Error("تعذر تحديث الإشعارات.");
       notifications = notifications.map((n) => ({ ...n, is_read: true }));
       unreadCount = 0;
       renderDropdown();
@@ -261,7 +291,9 @@
           detail: { unread_count: unreadCount, notifications },
         })
       );
-    } catch {}
+    } catch (error) {
+      showToast("تعذر تحديث الإشعارات", error.message || "حاول مرة أخرى.");
+    }
   }
 
   function mountBell() {

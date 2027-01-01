@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
     bookings: "/.netlify/functions/admin-bookings",
     reviews: "/.netlify/functions/admin-reviews",
     logs: "/.netlify/functions/admin-logs",
+    marketOrders: "/.netlify/functions/admin-market-orders",
   };
 
   const messageEl = document.getElementById("message");
@@ -25,6 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let cachedBookings = [];
   let cachedReviews = [];
   let cachedLogs = [];
+  let cachedMarketOrders = [];
 
   function getToken() {
     return localStorage.getItem("meead_token") || "";
@@ -96,6 +98,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!cachedProviders.length) loadBusinesses();
     } else if (tabId === "tabBookings") {
       if (!cachedBookings.length) loadBookings();
+    } else if (tabId === "tabMarketOrders") {
+      if (!cachedMarketOrders.length) loadMarketOrders();
     } else if (tabId === "tabReviews") {
       if (!cachedReviews.length) loadReviews();
     } else if (tabId === "tabLogs") {
@@ -689,6 +693,64 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+
+  // Marketplace orders: read and moderate using the dedicated admin endpoint.
+  async function loadMarketOrders() {
+    const statusEl = document.getElementById("marketOrdersStatus");
+    const wrap = document.getElementById("marketOrdersTableWrap");
+    if (!statusEl || !wrap) return;
+    statusEl.textContent = "جارٍ تحميل طلبات السوق...";
+    try {
+      const filter = document.getElementById("filterMarketOrdersStatus")?.value || "";
+      const query = filter ? `?status=${encodeURIComponent(filter)}` : "";
+      const data = await apiRequest(`${API.marketOrders}${query}`);
+      cachedMarketOrders = data.orders || [];
+      renderMarketOrders();
+    } catch (err) {
+      statusEl.textContent = err.message;
+      wrap.replaceChildren();
+    }
+  }
+
+  function renderMarketOrders() {
+    const statusEl = document.getElementById("marketOrdersStatus");
+    const wrap = document.getElementById("marketOrdersTableWrap");
+    if (!statusEl || !wrap) return;
+    const q = (document.getElementById("filterMarketOrdersText")?.value || "").trim().toLowerCase();
+    const rows = cachedMarketOrders.filter((o) =>
+      !q || `#${o.id} ${o.buyer_name || ""} ${o.customer_account_name || ""} ${o.product_name || ""} ${o.business_name || ""} ${o.buyer_phone || ""}`.toLowerCase().includes(q)
+    );
+    const labels = { pending: "قيد المراجعة", accepted: "مقبول", rejected: "مرفوض", completed: "مكتمل", cancelled: "ملغي" };
+    const classes = { pending: "badge-warn", accepted: "badge-ok", rejected: "badge-err", completed: "badge-ok", cancelled: "badge-muted" };
+    statusEl.textContent = `عدد الطلبات المعروضة: ${rows.length} من ${cachedMarketOrders.length}`;
+    if (!rows.length) { wrap.innerHTML = "<p>لا توجد طلبات شراء مطابقة.</p>"; return; }
+    wrap.innerHTML = `<table><thead><tr><th>الطلب</th><th>العميل</th><th>المنتج والمتجر</th><th>القيمة</th><th>التوصيل</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>${rows.map((o) => {
+      const canAccept = o.status === "pending";
+      const canComplete = o.status === "accepted";
+      const canCancel = o.status === "pending" || o.status === "accepted";
+      return `<tr><td><strong>#${o.id}</strong><small style="display:block">${esc((o.created_at || "").slice(0, 16))}</small></td>
+        <td>${esc(o.buyer_name)}<small style="display:block">${esc(o.buyer_phone)}</small></td>
+        <td><strong>${esc(o.product_name)}</strong><small style="display:block">${esc(o.business_name)}</small></td>
+        <td>${Number(o.total_price || 0).toLocaleString("ar")} ${o.currency === "USD" ? "دولار" : "ر.ي"}<small style="display:block">${o.quantity} × ${Number(o.unit_price || 0).toLocaleString("ar")}</small></td>
+        <td>${esc(o.delivery_address)}</td>
+        <td><span class="badge ${classes[o.status] || "badge-muted"}">${labels[o.status] || esc(o.status)}</span></td>
+        <td><div class="admin-product-actions">${canAccept ? `<button type="button" class="btn-gold" data-market-order="${o.id}" data-status="accepted">قبول</button><button type="button" class="btn-danger" data-market-order="${o.id}" data-status="rejected">رفض</button>` : ""}${canComplete ? `<button type="button" data-market-order="${o.id}" data-status="completed">تأكيد الإكمال</button>` : ""}${canCancel ? `<button type="button" class="btn-outline" data-market-order="${o.id}" data-status="cancelled">إلغاء</button>` : ""}</div></td></tr>`;
+    }).join("")}</tbody></table>`;
+    wrap.querySelectorAll("[data-market-order]").forEach((btn) => btn.addEventListener("click", async () => {
+      const id = Number(btn.dataset.marketOrder), nextStatus = btn.dataset.status;
+      const promptText = nextStatus === "accepted" ? "هل تعتمد قبول الطلب؟" : nextStatus === "rejected" ? "هل تريد رفض الطلب؟" : nextStatus === "completed" ? "هل تؤكد اكتمال الطلب؟" : "هل تريد إلغاء الطلب؟";
+      if (!confirm(promptText)) return;
+      const note = nextStatus === "rejected" || nextStatus === "cancelled" ? (window.prompt("ملاحظة للعميل وصاحب المتجر (اختياري):") || "") : "";
+      btn.disabled = true;
+      try {
+        const result = await apiRequest(API.marketOrders, { method: "POST", body: JSON.stringify({ order_id: id, status: nextStatus, note }) });
+        statusEl.textContent = result.message;
+        await loadMarketOrders();
+        await loadLogs();
+      } catch (err) { statusEl.textContent = err.message; btn.disabled = false; }
+    }));
+  }
+
   // 6. Reviews
   async function loadReviews() {
     const statusEl = document.getElementById("reviewsStatus");
@@ -768,12 +830,15 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("filterBookingsText")?.addEventListener("input", renderBookings);
   document.getElementById("filterBookingsDate")?.addEventListener("change", renderBookings);
   document.getElementById("filterBookingsStatus")?.addEventListener("change", renderBookings);
+  document.getElementById("filterMarketOrdersText")?.addEventListener("input", renderMarketOrders);
+  document.getElementById("filterMarketOrdersStatus")?.addEventListener("change", loadMarketOrders);
 
   document.getElementById("reloadProviderUsersBtn")?.addEventListener("click", loadUsers);
   document.getElementById("reloadCustomersBtn")?.addEventListener("click", loadUsers);
   document.getElementById("reloadBusinessesBtn")?.addEventListener("click", loadBusinesses);
   document.getElementById("reloadBookingsBtn")?.addEventListener("click", loadBookings);
   document.getElementById("reloadLogsBtn")?.addEventListener("click", loadLogs);
+  document.getElementById("reloadMarketOrdersBtn")?.addEventListener("click", loadMarketOrders);
   document.getElementById("runReportBtn")?.addEventListener("click", loadStats);
 
   refreshBtn.addEventListener("click", async () => {

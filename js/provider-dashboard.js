@@ -759,6 +759,7 @@ document.addEventListener("DOMContentLoaded", () => {
       providerBookings,
       tabProfileSection,
       serviceManagement,
+      document.getElementById("providerProductsSection"),
       galleryTabSection,
       availabilityManagement,
       providerCustomersSection,

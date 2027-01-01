@@ -686,9 +686,46 @@ document.addEventListener("DOMContentLoaded", () => {
   function updateNavigation() {
     const user = auth.getUser();
     const loggedIn = auth.isLoggedIn();
+    const summary = document.getElementById("meeAccountSummary");
+    const summaryName = document.getElementById("meeAccountName");
+    const summaryRole = document.getElementById("meeAccountRole");
+    const summaryAvatar = document.getElementById("meeAccountAvatar");
+    const summaryId = document.getElementById("meeAccountId");
+    const copyIdButton = document.getElementById("meeCopyAccountId");
+
+    if (summary) summary.hidden = !loggedIn;
+    if (loggedIn && user) {
+      const name = String(user.name || "مستخدم ميعاد").trim();
+      const numericId = Number(user.id);
+      const generatedId = Number.isSafeInteger(numericId) && numericId > 0
+        ? `MYD-${String(numericId).padStart(8, "0")}`
+        : "";
+      // Prefer the server-issued value; fallback supports sessions cached before this update.
+      const accountId = /^MYD-[0-9]{8,}$/.test(String(user.account_id || ""))
+        ? user.account_id
+        : generatedId || "سيُعرض بعد مزامنة الحساب";
+      if (summaryName) summaryName.textContent = name;
+      if (summaryRole) summaryRole.textContent = user.role === "provider" ? "صاحب نشاط" : user.role === "admin" ? "إدارة ميعاد" : "عميل ميعاد";
+      if (summaryAvatar) summaryAvatar.textContent = [...name][0] || "م";
+      if (summaryId) summaryId.textContent = accountId;
+      if (copyIdButton) {
+        copyIdButton.disabled = !accountId.startsWith("MYD-");
+        copyIdButton.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(accountId);
+            copyIdButton.textContent = "تم النسخ";
+            window.setTimeout(() => { copyIdButton.textContent = "نسخ المعرّف"; }, 1600);
+          } catch {
+            copyIdButton.textContent = "تعذر النسخ";
+          }
+        };
+      }
+    }
 
     const isProvider = loggedIn && user?.role === "provider";
     const isCustomer = loggedIn && user?.role === "customer";
+    const bottomAccountBtn = document.getElementById("bottomAccountBtn");
+    if (bottomAccountBtn) bottomAccountBtn.href = loggedIn ? "account.html" : "#account";
 
     if (loginBtn) loginBtn.hidden = loggedIn;
     if (registerBtn) registerBtn.hidden = loggedIn;
